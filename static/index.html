@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaam — Voice Task &amp; Message Agent</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --border: #e4e1d8;
+      --text: #1c1b18;
+      --muted: #6b685f;
+      --accent: #d95d24;
+      --accent-hover: #be4d18;
+      --wa: #1f8f4e;
+      --wa-hover: #18753f;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --ok: #15803d;
+      --ok-bg: #ecfdf3;
+      --radius: 12px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .status-pill {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    select, input[type="text"] {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-mic {
+      background: #1c1b18;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-mic.recording {
+      background: var(--danger);
+    }
+
+    .btn-secondary {
+      background: #f0eee7;
+      color: var(--text);
+    }
+
+    .btn-wa {
+      background: var(--wa);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .btn-wa:hover {
+      background: var(--wa-hover);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #f3f1ea;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .chip:hover {
+      background: #eae6dc;
+    }
+
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .banner.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecdca;
+    }
+
+    .banner.info {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #abefc6;
+    }
+
+    .telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fcfbf9;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .task-title {
+      font-weight: 600;
+    }
+
+    .task-done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    label.inline {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Kaam</h1>
+        <span>Voice Task &amp; WhatsApp Draft Agent</span>
+      </div>
+      <div id="healthPill" class="status-pill">Checking server...</div>
+    </header>
+
+    <div id="banner" class="banner" role="status"></div>
+
+    <section class="card">
+      <form id="textForm" class="controls-row">
+        <input
+          id="textInput"
+          type="text"
+          maxlength="500"
+          placeholder="Type or speak in Hindi / Hinglish / English..."
+          autocomplete="off"
+        />
+        <button id="sendBtn" type="submit" class="btn-primary">Send</button>
+        <button id="micBtn" type="button" class="btn-mic">Record</button>
+      </form>
+
+      <div class="controls-row" style="margin-bottom: 0;">
+        <label class="inline">
+          Lang:
+          <select id="langSelect">
+            <option value="hi-IN" selected>Hindi / Hinglish (hi-IN)</option>
+            <option value="en-IN">English India (en-IN)</option>
+            <option value="bn-IN">Bengali (bn-IN)</option>
+            <option value="ta-IN">Tamil (ta-IN)</option>
+            <option value="te-IN">Telugu (te-IN)</option>
+            <option value="mr-IN">Marathi (mr-IN)</option>
+          </select>
+        </label>
+
+        <label class="inline">
+          <input id="translitToggle" type="checkbox" checked />
+          Romanize Hinglish (translit)
+        </label>
+
+        <label class="inline">
+          Prompt:
+          <select id="versionSelect">
+            <option value="v2" selected>v2 (Enhanced)</option>
+            <option value="v1">v1 (Baseline)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip" data-sample="kal subah doodh lana yaad dilao">kal subah doodh lana yaad dilao</button>
+        <button type="button" class="chip" data-sample="Riya ko bol do main late aaunga">Riya ko bol do main late aaunga</button>
+        <button type="button" class="chip" data-sample="mere tasks dikhao">mere tasks dikhao</button>
+      </div>
+
+      <div id="telemetry" class="telemetry" style="display: none;">
+        <span id="transcriptOut"></span>
+        <span id="timingOut"></span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="section-header">
+          <h2>Tasks</h2>
+          <span id="taskCount" class="meta">0 items</span>
+        </div>
+        <div id="taskList" class="list">
+          <p class="empty">No tasks yet.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h2>WhatsApp Drafts</h2>
+          <button id="clearDraftsBtn" type="button" class="btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;">Clear</button>
+        </div>
+        <div id="msgList" class="list">
+          <p class="empty">No drafted messages yet.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const DRAFTS_KEY = "kaam_drafts_v1";
+    const textForm = document.getElementById("textForm");
+    const textInput = document.getElementById("textInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const langSelect = document.getElementById("langSelect");
+    const translitToggle = document.getElementById("translitToggle");
+    const versionSelect = document.getElementById("versionSelect");
+    const banner = document.getElementById("banner");
+    const telemetry = document.getElementById("telemetry");
+    const transcriptOut = document.getElementById("transcriptOut");
+    const timingOut = document.getElementById("timingOut");
+    const taskList = document.getElementById("taskList");
+    const taskCount = document.getElementById("taskCount");
+    const msgList = document.getElementById("msgList");
+    const healthPill = document.getElementById("healthPill");
+    const clearDraftsBtn = document.getElementById("clearDraftsBtn");
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+
+    function loadDrafts() {
+      try {
+        return JSON.parse(localStorage.getItem(DRAFTS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDrafts(drafts) {
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts));
+    }
+
+    function showBanner(msg, type = "info") {
+      if (!msg) {
+        banner.className = "banner";
+        banner.textContent = "";
+        return;
+      }
+      banner.className = `banner ${type}`;
+      banner.textContent = msg;
+    }
+
+    function setBusy(busy) {
+      sendBtn.disabled = busy;
+      textInput.disabled = busy;
+      if (!isRecording) micBtn.disabled = busy;
+    }
+
+    function renderTasks(tasks) {
+      taskCount.textContent = `${tasks.length} item${tasks.length === 1 ? "" : "s"}`;
+      if (!tasks.length) {
+        taskList.innerHTML = '<p class="empty">No tasks yet.</p>';
+        return;
+      }
+      taskList.innerHTML = "";
+      for (const t of tasks) {
+        const div = document.createElement("div");
+        div.className = "item task-item";
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = `task-title ${t.done ? "task-done" : ""}`;
+        title.textContent = `${t.done ? "✓" : "○"} ${t.title}`;
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = `Due: ${t.due} · ID: ${t.id}`;
+        left.appendChild(title);
+        left.appendChild(meta);
+        div.appendChild(left);
+        taskList.appendChild(div);
+      }
+    }
+
+    function renderDrafts() {
+      const drafts = loadDrafts();
+      if (!drafts.length) {
+        msgList.innerHTML = '<p class="empty">No drafted messages yet.</p>';
+        return;
+      }
+      msgList.innerHTML = "";
+      for (const m of drafts) {
+        const div = document.createElement("div");
+        div.className = "item";
+
+        const header = document.createElement("div");
+        header.className = "task-title";
+        header.textContent = `To: ${m.contact}`;
+
+        const body = document.createElement("div");
+        body.textContent = m.body;
+        body.style.marginTop = "4px";
+
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+
+        const link = document.createElement("a");
+        link.className = "btn-wa";
+        link.href = m.wa_link;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open in WhatsApp";
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn-secondary";
+        removeBtn.style.padding = "6px 10px";
+        removeBtn.style.fontSize = "0.8rem";
+        removeBtn.textContent = "Dismiss";
+        removeBtn.onclick = () => {
+          saveDrafts(loadDrafts().filter((x) => x.id !== m.id));
+          renderDrafts();
+        };
+
+        actions.appendChild(link);
+        actions.appendChild(removeBtn);
+        div.appendChild(header);
+        div.appendChild(body);
+        div.appendChild(actions);
+        msgList.appendChild(div);
+      }
+    }
+
+    function handleResult(data) {
+      renderTasks(data.tasks || []);
+      if (Array.isArray(data.messages) && data.messages.length) {
+        const existing = loadDrafts();
+        saveDrafts([...data.messages, ...existing]);
+        renderDrafts();
+      }
+      if (data.telemetry) {
+        telemetry.style.display = "flex";
+        transcriptOut.textContent = `Input: "${data.transcript}"`;
+        timingOut.textContent = `STT: ${data.telemetry.stt_ms}ms · LLM: ${data.telemetry.model_ms}ms · Total: ${data.telemetry.total_ms}ms`;
+      }
+      showBanner("");
+    }
+
+    async function sendText(text) {
+      setBusy(true);
+      showBanner("Processing...", "info");
+      try {
+        const form = new FormData();
+        form.append("text", text);
+        form.append("version", versionSelect.value);
+        const res = await fetch("/turn", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `Error ${res.status}`);
+        }
+        handleResult(data);
+        textInput.value = "";
+      } catch (err) {
+        showBanner(err.message || "Request failed.", "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function sendAudio(blob, mimeType) {
+      setBusy(true);
+      showBanner("Transcribing & processing audio...", "info");
+      try {
+        const form = new FormData();
+        form.append("file", blob, "clip.webm");
+        form.append("language_code", langSelect.value);
+        form.append("mode", translitToggle.checked ? "translit" : "");
+        form.append("version", versionSelect.value);
+        const res = await fetch("/turn/audio", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `Error ${res.status}`);
+        }
+        handleResult(data);
+      } catch (err) {
+        showBanner(err.message || "Audio request failed.", "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    textForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = textInput.value.trim();
+      if (!val) return;
+      sendText(val);
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        textInput.value = chip.dataset.sample || "";
+        textInput.focus();
+      });
+    });
+
+    clearDraftsBtn.addEventListener("click", () => {
+      saveDrafts([]);
+      renderDrafts();
+    });
+
+    micBtn.addEventListener("click", async () => {
+      if (isRecording && mediaRecorder) {
+        mediaRecorder.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner("Microphone recording is not supported in this browser.", "error");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          isRecording = false;
+          micBtn.classList.remove("recording");
+          micBtn.textContent = "Record";
+          const mime = mediaRecorder.mimeType || "audio/webm";
+          const blob = new Blob(audioChunks, { type: mime });
+          if (blob.size > 0) {
+            sendAudio(blob, mime);
+          }
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        micBtn.classList.add("recording");
+        micBtn.textContent = "Stop";
+        showBanner("Recording... click Stop when done.", "info");
+      } catch (err) {
+        showBanner("Microphone permission denied or unavailable.", "error");
+      }
+    });
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        if (data.ok) {
+          healthPill.textContent = `Ready · ${data.today} (${data.used_today} turns)`;
+        }
+      } catch {
+        healthPill.textContent = "Offline";
+      }
+    }
+
+    renderDrafts();
+    checkHealth();
+  </script>
+</body>
+</html>
