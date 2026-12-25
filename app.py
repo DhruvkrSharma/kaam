@@ -76,9 +76,11 @@ def run_turn(sid: str, text: str, version: str, stt_ms: int = 0) -> JSONResponse
         calls, store, msgs, ms, usage = agent.run_agent(
             text, version, today_ist(), SESS[sid]["tasks"], sarvam.chat
         )
-    except ParseError:
+    except ParseError as e:
+        print(f"[turn] ParseError text={text!r} version={version} err={e}", flush=True)
         raise HTTPException(422, "Couldn't understand that request.")
-    except Upstream:
+    except Upstream as e:
+        print(f"[turn] Upstream error text={text!r} version={version} err={e}", flush=True)
         raise HTTPException(503, "Service is busy. Please retry.")
 
     SESS[sid]["tasks"] = store
@@ -149,10 +151,12 @@ def turn_audio(
 
     try:
         try:
-            tr, stt_ms, _ = sarvam.stt(tmp_path, language_code, mode or None, mime)
-        except Upstream:
+            tr, stt_ms, raw = sarvam.stt(tmp_path, language_code, mode or None, mime)
+        except Upstream as e:
+            print(f"[audio] Upstream STT error mime={mime} bytes={len(blob)} lang={language_code} mode={mode!r} err={e}", flush=True)
             raise HTTPException(503, "Service is busy. Please retry.")
 
+        print(f"[audio] STT ok mime={mime} bytes={len(blob)} lang={language_code} mode={mode!r} stt_ms={stt_ms} transcript={tr!r} keys={list(raw.keys()) if isinstance(raw, dict) else type(raw).__name__}", flush=True)
         if not tr.strip():
             raise HTTPException(422, "Didn't catch that — try again.")
 
