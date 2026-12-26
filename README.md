@@ -1,83 +1,59 @@
-# Kaam — Voice Task & WhatsApp Draft Agent
+# Beta Testers: Sarvam TTS Evaluation
 
-Kaam is a lightweight voice-and-text task management assistant built for Indian users. It accepts Hindi, Hinglish, and English via voice or text, resolves relative dates (e.g., `kal`, `parso`, weekdays, `in N days`) into strict ISO `YYYY-MM-DD` dates in IST (`Asia/Kolkata`), manages tasks, and drafts WhatsApp messages with one-click `wa.me` links.
+The primary submission is `tts-eval/`, a small, reproducible harness evaluating Sarvam's latest TTS model on 40 fixed Hindi, Hinglish, and English sentences. It keeps five diagnostic probes separate, scores round-trip transcripts through public Sarvam STT, and uses human listening to adjudicate whether a flagged error came from TTS, STT, both, or is unclear.
 
-## Features
+Kaam is the supporting live demo: [kaam-agent.onrender.com](https://kaam-agent.onrender.com). It remains on public STT and LLM services; preview TTS is used only by the local harness.
 
-- **Voice & Text Input**: Record audio directly in the browser via `MediaRecorder` (`POST /turn/audio`) or submit text (`POST /turn`).
-- **Sarvam AI Integration**: Uses Sarvam STT (`saaras:v4`, with optional `translit` mode for Romanized Hinglish) and Sarvam LLM (`sarvam-105b`) with function calling.
-- **Deterministic Guardrails**: Enforces strict ISO `YYYY-MM-DD` date validation, boolean checks on task completion, and structured tool-call parsing with `422` / `503` error handling.
-- **WhatsApp Drafts**: Generates `https://wa.me/?text=...` links and persists drafted messages in browser `localStorage`.
-- **Prompt Versioning**: Switch between `v1` (baseline) and `v2` (few-shot enhanced) system prompts from the UI or API.
-- **Rate Limiting**: Per-IP hourly turn limits and a configurable global daily turn cap.
+## Method
 
-## Project Structure
+- Eight items in each of five categories: numbers, code-switching, names, long utterances, and controls.
+- Unicode NFC normalization, Devanagari-digit conversion, and punctuation/symbol removal that preserves combining marks.
+- WER and CER take the minimum over quantity, digit-by-digit, and year number readings on both reference and transcript.
+- Flag candidates above WER 0.20 or CER 0.15, all number cases, and any digit-run mismatch. Number cases are mandatory listens because the permissive minimum can hide a single wrong digit.
+- The headline is the adjudicated TTS-error count, not raw round-trip WER. Probe results are reported separately.
+- A 10-clip self-read baseline is a reference column only; it is never subtracted from the synthetic-speech scores.
+- Generation latency is reported as median, p95, and maximum. Two blind, shuffled raters independently label flagged clips and report agreement.
 
-```text
-kaam/
-├── app.py              # FastAPI server, rate limiting, and session handling
-├── agent.py            # Tool definitions, LLM response parsing, and tool execution
-├── prompts.py          # v1 and v2 system prompt builders
-├── normalize.py        # Text normalization and relative date resolution
-├── sarvam.py           # Sarvam STT and Chat Completions client
-├── errors.py           # Custom ParseError and Upstream exceptions
-├── static/
-│   └── index.html      # Self-contained frontend UI
-├── tests/
-│   └── test_kaam.py    # Unit and FastAPI integration tests
-├── requirements.txt
-├── .env.example
-└── Dockerfile
-```
+## Results
 
-## Quick Start (Local)
+| Category | n | Round-trip WER | Round-trip CER | Baseline WER (reference) | Adjudicated TTS errors |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Numbers | 8 | — | — | — | — |
+| Code-switching | 8 | — | — | — | — |
+| Names | 8 | — | — | — | — |
+| Long | 8 | — | — | — | — |
+| Control | 8 | — | — | — | — |
+| **Headline** | **40** | — | — | — | **—** |
 
-1. **Clone and enter the project**:
-   ```bash
-   git clone https://github.com/DhruvkrSharma/kaam.git
-   cd kaam
-   ```
+Generation latency: median — ms; p95 — ms; max — ms. Errors: —.
 
-2. **Create a virtual environment and install dependencies**:
-   ```bash
-   python3 -m venv .venv
-   .venv/bin/pip install -r requirements.txt
-   ```
+## Architecture
 
-3. **Configure environment variables**:
-   ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` and set your `SARVAM_API_KEY`.
+`generate.py` reads the model identifier and preview endpoint from runtime environment variables, calls TTS, and caches audio by case ID. `score.py` sends generated audio to the existing public `sarvam.stt` client with language-specific modes. `metrics.py` normalizes and scores transcripts. `results/flags.jsonl` is the blind-listening queue; labels are filled by raters. Audio and generation logs stay local and ignored by git, while scores and flags remain tracked.
 
-4. **Run the server**:
-   ```bash
-   .venv/bin/uvicorn app:app --reload --port 8000
-   ```
-   Open `http://localhost:8000` in your browser.
+The web demo is a separate FastAPI app. Browser audio goes to public Sarvam STT, then task and message intents are handled by the public LLM integration. The app does not call the preview TTS endpoint.
 
-## API Endpoints
-
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/health` | Returns server status, current IST date, and daily turn count |
-| `GET` | `/` | Serves the frontend UI |
-| `POST` | `/turn` | Form fields: `text`, `version` (`v2` or `v1`) |
-| `POST` | `/turn/audio` | Multipart form: `file`, `language_code` (`hi-IN`), `mode` (`translit` or empty), `version` |
-
-## Docker / Hugging Face Spaces
-
-Build and run with Docker:
+## Run Locally
 
 ```bash
-docker build -t kaam-agent .
-docker run -p 7860:7860 -e SARVAM_API_KEY=your_key_here kaam-agent
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+bash tts-eval/hooks/install.sh
 ```
 
-For Hugging Face Spaces (Docker SDK), add `SARVAM_API_KEY` under **Settings → Variables and secrets**, then push `main` to your Space remote.
-
-## Running Tests
+Set `TTS_MODEL_NAME`, `PREVIEW_HOST`, and `SARVAM_API_KEY` in the runtime environment before running the harness. Keep their values out of tracked files and commit messages. Run the offline suite before any API call:
 
 ```bash
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -v
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q tests/test_tts_eval.py
+python tts-eval/generate.py --limit 1
+python tts-eval/generate.py
+python tts-eval/score.py
 ```
+
+The second generation run should report zero API calls because successful audio is cached. Install the hooks locally; they fail closed if either secrecy variable is unset.
+
+For the supporting demo, configure `SARVAM_API_KEY` and run `.venv/bin/uvicorn app:app --reload --port 8000`, then open `http://localhost:8000`.
+
+## Known Limits
+
+One speaker and 40 core sentences provide a small, descriptive sample; per-category differences are not significance claims. Round-trip WER/CER mix TTS and STT errors, so flagged items need ear-based adjudication. The baseline is a reference rather than a correction, and conclusions depend on two raters and their agreement.

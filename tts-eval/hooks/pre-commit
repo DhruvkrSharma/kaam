@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -z "${TTS_MODEL_NAME:-}" ] || [ -z "${PREVIEW_HOST:-}" ]; then
+  echo "ERROR: TTS_MODEL_NAME and PREVIEW_HOST must be set in the environment (fail-closed secrecy check)." >&2
+  exit 1
+fi
+
+if git grep --cached -iF -e "$TTS_MODEL_NAME" -- . >/dev/null 2>&1; then
+  echo "ERROR: Staged files contain forbidden TTS_MODEL_NAME value." >&2
+  exit 1
+fi
+
+if git grep --cached -iF -e "$PREVIEW_HOST" -- . >/dev/null 2>&1; then
+  echo "ERROR: Staged files contain forbidden PREVIEW_HOST value." >&2
+  exit 1
+fi
+
+exit 0
