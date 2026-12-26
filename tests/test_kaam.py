@@ -80,6 +80,21 @@ def test_parse_calls_native_and_fallback():
     assert agent.parse_calls(fallback) == [{"tool": "list_tasks", "args": {}}]
 
 
+def test_plain_answer_is_a_reply_and_changes_nothing():
+    def chat(content):
+        return lambda messages, tools: ({"choices": [{"message": {"content": content}}]}, 5)
+
+    tasks = [{"id": "t1", "title": "milk", "due": "2026-12-27", "done": False}]
+    calls, store, msgs, _, _ = agent.run_agent("hello", "v2", "2026-12-26", tasks, chat("Haan, boliye!"))
+    assert calls == [{"tool": "reply", "args": {"text": "Haan, boliye!"}}]
+    assert store == tasks and msgs == []
+
+    # An empty answer, or a tool call written out as text, is still an error
+    for bad in ("", 'add_task(title="milk", due="2026-12-27")'):
+        with pytest.raises(ParseError):
+            agent.run_agent("x", "v2", "2026-12-26", [], chat(bad))
+
+
 def test_run_agent_workflow_and_guardrails():
     def fake_add(messages, tools):
         return (

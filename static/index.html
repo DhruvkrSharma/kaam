@@ -524,7 +524,8 @@
         transcriptOut.textContent = `Input: "${data.transcript}"`;
         timingOut.textContent = `STT: ${data.telemetry.stt_ms}ms · LLM: ${data.telemetry.model_ms}ms · Total: ${data.telemetry.total_ms}ms`;
       }
-      showBanner("");
+      const reply = (data.calls || []).find((c) => c.tool === "reply");
+      showBanner(reply ? reply.args.text : "");
     }
 
     async function sendText(text) {

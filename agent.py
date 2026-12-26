@@ -95,6 +95,10 @@ def parse_calls(resp: dict) -> list:
     txt = (msg.get("content") or "").strip()
     m = re.search(r"\{.*\}", txt, re.S)
     if not m:
+        # A plain answer (greeting, question) is fine. A tool call written out as
+        # text is not: showing it would look like the action had happened.
+        if txt and not re.search(r"\b(add_task|update_task|list_tasks|draft_message)\s*\(", txt):
+            return [{"tool": "reply", "args": {"text": txt}}]
         raise ParseError(txt[:200] or "no tool call")
 
     try:
@@ -158,6 +162,10 @@ def run_agent(text: str, version: str, iso: str, tasks: list, chat_fn):
 
         elif n == "list_tasks":
             # Current store is always returned in the response payload
+            pass
+
+        elif n == "reply":
+            # Text for the user; tasks and drafts stay as they are
             pass
 
         elif n == "draft_message":

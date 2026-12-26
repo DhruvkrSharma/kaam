@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from collections import Counter
@@ -42,7 +43,7 @@ def test_wrong_digit_is_low_wer_but_flagged():
 
 
 def test_core_dataset_has_eight_items_per_category():
-    cases = [json.loads(line) for line in (ROOT / "tts-eval" / "cases.jsonl").read_text().splitlines()]
+    cases = [json.loads(line) for line in (ROOT / "tts-eval" / "cases.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(cases) == 40
     assert Counter(case["category"] for case in cases) == {
         "numbers": 8, "codeswitch": 8, "names": 8, "long": 8, "control": 8,
@@ -53,7 +54,7 @@ def test_core_dataset_has_eight_items_per_category():
 
 def test_hindi_gold_uses_non_translit_stt_and_probes_are_separate():
     assert LANG["hi"] == ("hi-IN", None)
-    probes = [json.loads(line) for line in (ROOT / "tts-eval" / "probes.jsonl").read_text().splitlines()]
+    probes = [json.loads(line) for line in (ROOT / "tts-eval" / "probes.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len([probe for probe in probes if probe["category"] == "repeat-run"]) == 5
     assert {probe["category"] for probe in probes} >= {"script-pair", "acronyms-symbols", "punctuation", "repeat-run"}
 
@@ -196,7 +197,7 @@ def test_precommit_fails_closed_when_either_environment_value_is_unset(missing):
         environment["TTS_MODEL_NAME"] = "sentinel-model"
         environment["PREVIEW_HOST"] = "preview.invalid"
         environment.pop(missing)
-        result = subprocess.run(["bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
+        result = subprocess.run([shutil.which("bash") or "bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
         assert result.returncode != 0
         assert b"must be set" in result.stderr
 
@@ -207,7 +208,7 @@ def test_precommit_fails_closed_when_environment_is_unset():
         environment = os.environ.copy()
         environment.pop("TTS_MODEL_NAME", None)
         environment.pop("PREVIEW_HOST", None)
-        result = subprocess.run(["bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
+        result = subprocess.run([shutil.which("bash") or "bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
         assert result.returncode != 0
         assert b"must be set" in result.stderr
 
@@ -221,6 +222,37 @@ def test_precommit_blocks_a_staged_leak():
         environment = os.environ.copy()
         environment["TTS_MODEL_NAME"] = "sentinel-model-for-test"
         environment["PREVIEW_HOST"] = "preview.invalid"
-        result = subprocess.run(["bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
+        result = subprocess.run([shutil.which("bash") or "bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
         assert result.returncode != 0
         assert b"Staged files" in result.stderr
+
+def test_generate_output_is_scorable_and_limit_is_honoured(tmp_path):
+    """Run the real generate.py with a fake adapter, then check what score.py needs."""
+    import json, shutil, subprocess, sys
+    from pathlib import Path
+
+    src = Path(__file__).resolve().parent.parent / "tts-eval"
+    for name in ("generate.py", "cases.jsonl", "probes.jsonl"):
+        shutil.copy(src / name, tmp_path / name)
+    (tmp_path / "tts_adapter.py").write_text(
+        "def tts(text, language_code='en-IN'):\n    return b'RIFF', {'format': 'wav'}\n"
+    )
+
+    def run(*args):
+        return subprocess.run(
+            [sys.executable, "generate.py", *args],
+            cwd=tmp_path, capture_output=True, text=True, check=True,
+        ).stdout
+
+    def log():
+        lines = (tmp_path / "results" / "generation.jsonl").read_text(encoding="utf-8").splitlines()
+        return [json.loads(line) for line in lines]
+
+    assert "API calls this run: 1" in run("--limit", "1")
+    assert "API calls this run: 48" in run()
+
+    # A log written before audio_file existed is repaired without new API calls.
+    old = "\n".join(json.dumps({k: v for k, v in r.items() if k != "audio_file"}) for r in log())
+    (tmp_path / "results" / "generation.jsonl").write_text(old, encoding="utf-8")
+    assert "API calls this run: 0" in run()
+    assert all((tmp_path / "audio" / r["audio_file"]).exists() for r in log())
