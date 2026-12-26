@@ -47,7 +47,7 @@ A 10-clip self-read baseline is recorded across categories and passed through th
 - Two blind, shuffled raters score flagged items independently; inter-rater agreement is reported alongside adjudicated counts.
 
 ## Known Limits
-- One speaker and 40 core sentences provide a small descriptive sample; per-category n=8 does not support significance claims.
+- One voice per language (Hindi voice for `hi` and `hinglish`, English voice for `en`; fixed on 2026-12-26, before generation) and 40 core sentences provide a small descriptive sample; per-category n=8 does not support significance claims.
 - Round-trip WER/CER combine TTS and STT errors, so flagged items require ear-based adjudication.
 - The 10-clip self-read baseline is a reference column only and is never subtracted.
 - The final adjudicated count depends on two raters; report their agreement and any unresolved labels.

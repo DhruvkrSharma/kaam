@@ -5,3 +5,4 @@ python-dotenv>=1.0.1
 python-multipart>=0.0.12
 pytest>=8.0.0
 sarvamai==0.1.54a1
+tzdata>=2024.1

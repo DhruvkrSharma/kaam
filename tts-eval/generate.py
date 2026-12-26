@@ -8,7 +8,12 @@ import json
 import time
 from pathlib import Path
 
-from tts_adapter import tts
+from dotenv import load_dotenv
+
+if __name__ == "__main__":  # only as a script, so importing this never loads real keys
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+from tts_adapter import tts  # reads TTS_TIMEOUT on import, so .env is loaded first
 
 ROOT = Path(__file__).resolve().parent
 LANG_MAP = {"hi": "hi-IN", "hinglish": "hi-IN", "en": "en-IN"}
@@ -80,4 +85,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int, help="make at most this many API calls")
     calls, records = generate(parser.parse_args().limit)
     print(f"API calls this run: {calls}")
-    print(f"Errors: {sum('error' in r for r in records)}")
+    errors = [r["error"] for r in records if "error" in r]
+    print(f"Errors: {len(errors)}")
+    for message in sorted(set(errors)):
+        print(f"  {message}")

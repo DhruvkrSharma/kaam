@@ -86,6 +86,9 @@ Available tools:
 - Call tools ONLY when the user explicitly requests an action
 - Do not call list_tasks unless asked to show tasks
 - For message drafting, extract the contact name and message content
+- If no action is requested, answer in one or two short sentences without a tool
+- Never say a task or draft was saved unless you called the tool
+- The user may be speaking: you get a transcript, so never say you cannot hear them
 
 ## Examples
 

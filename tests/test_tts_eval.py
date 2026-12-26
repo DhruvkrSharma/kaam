@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from collections import Counter
@@ -42,7 +43,7 @@ def test_wrong_digit_is_low_wer_but_flagged():
 
 
 def test_core_dataset_has_eight_items_per_category():
-    cases = [json.loads(line) for line in (ROOT / "tts-eval" / "cases.jsonl").read_text().splitlines()]
+    cases = [json.loads(line) for line in (ROOT / "tts-eval" / "cases.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(cases) == 40
     assert Counter(case["category"] for case in cases) == {
         "numbers": 8, "codeswitch": 8, "names": 8, "long": 8, "control": 8,
@@ -53,7 +54,7 @@ def test_core_dataset_has_eight_items_per_category():
 
 def test_hindi_gold_uses_non_translit_stt_and_probes_are_separate():
     assert LANG["hi"] == ("hi-IN", None)
-    probes = [json.loads(line) for line in (ROOT / "tts-eval" / "probes.jsonl").read_text().splitlines()]
+    probes = [json.loads(line) for line in (ROOT / "tts-eval" / "probes.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len([probe for probe in probes if probe["category"] == "repeat-run"]) == 5
     assert {probe["category"] for probe in probes} >= {"script-pair", "acronyms-symbols", "punctuation", "repeat-run"}
 
@@ -196,7 +197,7 @@ def test_precommit_fails_closed_when_either_environment_value_is_unset(missing):
         environment["TTS_MODEL_NAME"] = "sentinel-model"
         environment["PREVIEW_HOST"] = "preview.invalid"
         environment.pop(missing)
-        result = subprocess.run(["bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
+        result = subprocess.run([shutil.which("bash") or "bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
         assert result.returncode != 0
         assert b"must be set" in result.stderr
 
@@ -207,7 +208,7 @@ def test_precommit_fails_closed_when_environment_is_unset():
         environment = os.environ.copy()
         environment.pop("TTS_MODEL_NAME", None)
         environment.pop("PREVIEW_HOST", None)
-        result = subprocess.run(["bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
+        result = subprocess.run([shutil.which("bash") or "bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
         assert result.returncode != 0
         assert b"must be set" in result.stderr
 
@@ -221,7 +222,7 @@ def test_precommit_blocks_a_staged_leak():
         environment = os.environ.copy()
         environment["TTS_MODEL_NAME"] = "sentinel-model-for-test"
         environment["PREVIEW_HOST"] = "preview.invalid"
-        result = subprocess.run(["bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
+        result = subprocess.run([shutil.which("bash") or "bash", str(HOOK)], cwd=directory, env=environment, capture_output=True)
         assert result.returncode != 0
         assert b"Staged files" in result.stderr
 
