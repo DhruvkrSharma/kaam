@@ -1,7 +1,6 @@
 import os, re, base64
 from sarvamai import SarvamAI
 
-MODEL_ID = os.environ["TTS_MODEL_ID"]
 TIMEOUT = int(os.environ.get("TTS_TIMEOUT", "90"))
 
 _sdk_client = None
@@ -18,6 +17,12 @@ def _get_client():
 
 def tts(text, language_code="en-IN"):
     """Generate TTS. Returns (audio_bytes, meta)."""
+    # Read at call time so importing this module (tests, tooling) needs no secrets.
+    model = os.environ.get("TTS_MODEL_ID") or os.environ.get("TTS_MODEL_NAME")
+    if not model:
+        return b"", {"error": "Set TTS_MODEL_NAME (or TTS_MODEL_ID)"}
+    if not os.environ.get("SARVAM_API_KEY"):
+        return b"", {"error": "Set SARVAM_API_KEY"}
     client = _get_client()
     
     # Pick a speaker based on language if not explicitly set
@@ -29,7 +34,7 @@ def tts(text, language_code="en-IN"):
         resp = client.text_to_speech.convert(
             text=text,
             language_code=language_code,
-            model=MODEL_ID,
+            model=model,
             speaker=speaker,
             speech_sample_rate=24000,
             output_audio_codec="wav",
