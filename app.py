@@ -4,6 +4,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI,Request
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 import settings
 import voice
 import rehearsal
@@ -12,6 +13,7 @@ STATIC_DIR=Path(__file__).resolve().parent/'static'
 load_dotenv(STATIC_DIR.parent/'.env')
 app=FastAPI(title="Kaam",docs_url=None,redoc_url=None,openapi_url=None)
 app.include_router(voice.router)
+app.mount('/deck', StaticFiles(directory=STATIC_DIR / 'deck'), name='deck')
 
 @app.get('/health')
 def health():
@@ -26,6 +28,8 @@ def index(request: Request):
     page = page.replace('__CLIPS__','yes' if private and all((voice.EVAL / 'audio' / ('numbers-'+n+'.wav')).exists() for n in ('02','05','06','08')) else 'no')
     page = page.replace('__CAN_RENDER__','yes' if private and voice.configured() else 'no')
     page=page.replace('__TEXT_CAP__', str(settings.number('MAX_TEXT_CHARS') if private else 500))
+    language = settings.lang() if private else 'en-IN'
+    page = page.replace('__GAME_LANG__', language if language in ('hi-IN','en-IN') else 'other')
     return HTMLResponse(page,headers={'Cache-Control':'no-store','X-Frame-Options':'DENY'})
 
 

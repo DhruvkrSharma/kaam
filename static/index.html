@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#140f20"><meta name="description" content="Kaam - Voice Vault: an audio mystery built on recorded and synthesized speech."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 32'%3E%3Crect width='30' height='32' rx='7' fill='%23140f20'/%3E%3Cpath d='M3 13v6m6-12v18m6-22v26m6-19v12m6-9v6' stroke='%23ffcf6b' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"><title>Kaam · Voice Vault</title>
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5efde"><meta name="description" content="Kaam - Voice Vault: an audio mystery built on recorded and synthesized speech."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 32'%3E%3Crect width='30' height='32' rx='7' fill='%2320221f'/%3E%3Cpath d='M3 13v6m6-12v18m6-22v26m6-19v12m6-9v6' stroke='%23f5efdf' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"><title>Kaam · Voice Vault</title>
 <style>
 :root{
 --paper:#f3ead9;--surface:#fffaf0;--ink:#1c1526;--ink-soft:#5c5169;--line:#e4d7bd;
@@ -168,46 +168,6 @@ nav button{font-size:11.5px;padding:8px 4px;min-height:40px;text-align:center}
 .kaamBusyText{background-image:linear-gradient(100deg,currentColor 0%,rgba(255,255,255,.1) 50%,currentColor 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shimmerText 1.3s linear infinite}
 @keyframes shimmerText{to{background-position:-220% 0}}
 @media(prefers-reduced-motion:reduce){.kaamBusyText{animation:none;background:none;-webkit-text-fill-color:currentColor}}
-body.vault{background:var(--deep);color:var(--deep-ink);min-height:100vh;background-image:radial-gradient(ellipse 1200px 700px at 15% 15%,rgba(106,79,196,.3),transparent 58%),radial-gradient(ellipse 900px 600px at 95% 95%,rgba(255,144,168,.16),transparent 60%)}
-.vault header{background:var(--deep-2);border-bottom:1px solid var(--deep-line)}
-.vault nav button.active,.vault .gold{background:var(--gold);color:var(--gold-ink);border:0}
-.vault footer,.vault #mode{color:var(--deep-soft)}
-.vault footer{border-color:var(--deep-line)}
-.vault button:not(nav button,.gold){background:#241c3a;color:var(--deep-ink);border:1px solid var(--deep-line)}
-.vault button:not(nav button){padding:13px 20px;border-radius:13px}
-.vault button:hover{box-shadow:0 0 0 2px var(--rose)}
-.vault textarea,.vault input{color:#191429}
-.vault #error:not(:empty){background:#3a1a22;color:#ffd9cf}
-.vault .vwrap{padding:42px 0 15px}
-.vault .columns{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
-.vault .over{font:700 12px/1.6 var(--font-mono);letter-spacing:2px;text-transform:uppercase;color:var(--rose)}
-.vault h1{font-size:clamp(46px,6vw,88px);line-height:.99;letter-spacing:-.05em;margin:21px 0;color:#fff8ee}
-.vault h1 i{color:var(--gold);font-family:var(--font-serif);font-weight:400}
-.vault h2{font-size:clamp(25px,3vw,38px);line-height:1.15;letter-spacing:-.04em;margin:16px 0;color:#fff8ee}
-.vault p{color:var(--deep-soft);max-width:57ch;margin:14px 0 22px;font-size:17px}
-.vault small{display:block;color:#b9aed1;font-size:13px;margin-top:12px}
-.vault .deck{border:1px solid var(--deep-line);background:var(--deep-3);padding:clamp(17px,2.3vw,32px);border-radius:26px;box-shadow:var(--sh-2);position:relative;overflow:hidden}
-.vault .deck::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,rgba(255,255,255,.02) 3px 4px);pointer-events:none}
-.vault .tape{display:block;width:100%;filter:drop-shadow(0 16px 13px #08081d66);margin:18px auto;position:relative}
-.vault .spin .reel{transform-box:fill-box;transform-origin:center;animation:turn 1.9s linear infinite}
-.vault .spin .tape{animation:tapeGlow 1.9s ease-in-out infinite}
-@keyframes turn{to{transform:rotate(360deg)}}
-@keyframes tapeGlow{0%,100%{filter:drop-shadow(0 16px 13px #08081d66)}50%{filter:drop-shadow(0 16px 26px rgba(255,144,168,.4))}}
-@media(prefers-reduced-motion:reduce){.vault .spin .reel,.vault .spin .tape{animation:none}}
-.vault .strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--deep-line);margin-top:42px;gap:24px;padding:24px 0}
-.vault .strip b{color:var(--gold);font:700 13px var(--font-mono);margin-right:10px}
-.vault .ans{display:grid;gap:11px;margin:18px 0}
-.vault .ans button{font-size:20px;text-align:left}
-.vault .ans button span{font:14px var(--font-mono);color:var(--rose);margin-right:18px}
-.vault progress{width:100%;height:7px;accent-color:var(--gold);margin-bottom:16px;border-radius:99px}
-.vault .pass{color:#91efcf}
-.vault .log{border-top:1px solid var(--deep-line);padding:16px 0;overflow-wrap:anywhere}
-.vault details{margin:18px 0;color:#e5def7}
-.vault summary{cursor:pointer;color:var(--gold);font-weight:600}
-.vault audio{width:100%;margin:10px 0}
-.vault .vform{max-width:740px;margin:auto}
-@media(max-width:850px){.vault .columns{grid-template-columns:1fr;gap:26px}.vault .strip{grid-template-columns:1fr;gap:14px}.vault .vwrap{padding:20px 0}.vault .deck{max-width:520px;width:100%;margin:auto}.vault .tape{max-width:350px}.vault nav{position:static;box-shadow:none;overflow:auto;flex-wrap:nowrap;justify-content:start;width:100%;display:flex}.vault nav button{flex-shrink:0}.vault header .wrap{padding-block:10px}.vault #mode{display:none}.vault .columns.playingCase .deck{order:2}.vault .columns.playingCase .tape{max-width:210px;margin:5px auto}.vault .columns.playingCase .ans{grid-template-columns:repeat(3,1fr)}.vault .ans button span{display:none}.vault .ans button:not(nav button){font-size:16px;text-align:center;padding:12px 2px}}
-@media(max-width:850px){body.vault{padding-bottom:0}}
 :root{--ease-spring:cubic-bezier(.34,1.56,.64,1)}
 button{transition:box-shadow .18s var(--ease),transform .22s var(--ease-spring),background .18s,opacity .18s}
 .vault .tape{animation:tapeIn .6s var(--ease-spring) both}
@@ -239,7 +199,11 @@ button.selected,.num,.vault .deck h2{animation:popIn .45s var(--ease-spring) bot
 button{transition:box-shadow .18s var(--ease),background .18s,opacity .18s}
 }
 </style>
-<header><div class="wrap"><div class="logo"><svg width="30" height="32" viewBox="0 0 30 32" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M3 13v6m6-12v18m6-22v26m6-19v12m6-9v6"/></svg>Kaam</div><nav><button id="vault">Voice Vault</button><button id="desk">Agent QA</button><button id="home">Recall</button><button id="write">Compose</button><button id="listen">Recordings</button><button id="lab">Stress tests</button><button id="report">Feedback</button></nav><span class="row"><span id="mode"></span><button id="muteSfx" type="button" aria-pressed="false" aria-label="Mute sound effects" title="Mute sound effects"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 10v4h4l5 5V5L7 10H3Z"/><path d="M16 9a4 4 0 0 1 0 6M19 7a8 8 0 0 1 0 10" id="muteWaves"/></svg></button></span></div></header>
+<link rel="stylesheet" href="/deck/deck.css">
+<header><div class="wrap">
+<button id="vault" class="brand" aria-label="Kaam home"><svg width="35" height="34" viewBox="0 0 35 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M3 14v6m7-13v20m7-23v26m7-21v16m7-11v6"/></svg>kaam</button>
+<div class="headtools"><button id="guide">How to play</button>
+<details id="tools"><summary>Voice lab <span>⌄</span></summary><nav><button id="desk">Agent QA</button><button id="home">Recall</button><button id="write">Compose</button><button id="listen">Recordings</button><button id="lab">Stress tests</button><button id="report">Feedback</button></nav></details><span id="mode"></span><button id="muteSfx" type="button" aria-pressed="false" aria-label="Mute sound effects" title="Mute sound effects"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 10v4h4l5 5V5L7 10H3Z"/><path d="M16 9a4 4 0 0 1 0 6M19 7a8 8 0 0 1 0 10" id="muteWaves"/></svg></button></div></div></header>
 <main class="wrap"><div id="error" role="alert"></div><div id="composeTop"></div><div id="app"></div></main>
 <footer class="wrap">KAAM &nbsp; / &nbsp; Team retro · Sarvam Beta Testers &nbsp; · &nbsp; <span id="count"></span> &nbsp; <button id="export">Export feedback ↓</button></footer>
 <script>
@@ -278,7 +242,10 @@ function chunks(s,max=Math.min(480,__TEXT_CAP__)){
 }
 function digitWords(s){return s.replace(/(?<![\p{L}\d.,:/+-])\d{4,}(?![\p{L}\d]|[.,:/-]\d)/gu,v=>[...v].map(c=>'zero one two three four five six seven eight nine'.split(' ')[+c]).join(' '))}
 function warn(m){$('error').textContent=m;if(m)window.scrollTo(0,0)}
-function page(which){if(busy)return false;document.body.classList.remove('vault');app.classList.remove('spin');stop();
+function page(which){if(busy)return false;
+ $('tools').open=false;
+ if(typeof releaseTape==='function')releaseTape(which);
+ document.body.classList.remove('vault');app.classList.remove('spin');stop();
  $('composeTop').hidden=which!=='write';warn('');document.querySelectorAll('audio').forEach(a=>a.pause());if(clipURL)URL.revokeObjectURL(clipURL);clipURL='';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.id===which));window.scrollTo(0,0);return true}
 function intro(k,h,l){return '<div class="intro"><div class="k">'+k+'</div><h1>'+h+'</h1><p class="lead">'+l+'</p></div>'}
 function download(name,body,type='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
@@ -325,10 +292,15 @@ function evidence(id=current){
 }
 function useTest(t){if(busy)return;[draft,variant]=pair(t);testName=t[0];studio()}
 const source=s=>data.find(r=>r.text===s),key=s=>JSON.stringify(chunks(s));
-async function render(s,force){
+async function render(s,force,signal){
  let parts=chunks(s);if(!parts.length||parts.length>6)throw Error('Use 1 to 6 chunks.');
- let res=await fetch('/render',{method:'POST',headers:{'X-Session':token,'Content-Type':'application/json'},body:JSON.stringify({parts,refresh:force})});
- let obj=await res.json();if(!res.ok)throw Error(obj.error||'Local request failed.');return {url:'data:audio/wav;base64,'+obj.audio,info:obj.calls?obj.calls+' live calls · '+obj.times.join(' / ')+' ms':'Local render cache'}
+ let res=await fetch('/render',{method:'POST',signal,headers:{'X-Session':token,'Content-Type':'application/json'},body:JSON.stringify({parts,refresh:force})});
+ const obj=await res.json().catch(()=>null);
+ if(!obj)throw Error('Invalid server response. Check the local Kaam server.');
+ if(!res.ok)throw Error(obj.error||obj.detail||'Local request failed.');
+ if(!obj.audio||!Array.isArray(obj.times))throw Error('No audio returned.');
+ const info=obj.calls?obj.calls+' live call'+(obj.calls===1?'':'s')+' · '+obj.times.join(' / ')+' ms':'Local render cache';
+ return {calls:obj.calls,times:obj.times,url:'data:audio/wav;base64,'+obj.audio,info};
 }
 async function getVoice(s,force){
  if(!force&&renders.has(key(s)))return {...renders.get(key(s)),info:'Session cache · no new call'};
@@ -579,112 +551,10 @@ function showTraces(){
 }
 if(local){try{let old=JSON.parse(localStorage.getItem(ledger)||'[]');if(Array.isArray(old))notes.push(...old.filter(n=>n&&typeof n==='object'))}catch{}}
 $('desk').onclick=desk;stats();
-const tape=(label,sub)=>{
- let reel=x=>'<g transform="translate('+x+' 147)"><circle r="42" fill="#15152a"/><circle r="32" fill="#f9dec0"/><g class="reel"><circle r="21" fill="#201c36"/>'+Array.from({length:6},(_,i)=>'<rect transform="rotate('+i*60+')" x="-4" y="-24" width="8" height="11" fill="#f9dec0"/>').join('')+'</g></g>';
- return '<svg class="tape" viewBox="0 0 500 310" aria-hidden="true"><defs><linearGradient id="case" x2="1" y2="1"><stop stop-color="#fa97a8"/><stop offset=".52" stop-color="#df698e"/><stop offset="1" stop-color="#864b91"/></linearGradient><pattern id="lines" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 0H5" stroke="#602553" opacity=".35"/></pattern></defs><rect x="5" y="12" width="490" height="294" rx="23" fill="#592752"/><rect x="5" y="5" width="490" height="292" rx="23" fill="url(#case)" stroke="#f7acbc" stroke-width="2"/><rect x="14" y="13" width="472" height="274" rx="18" fill="url(#lines)"/><rect x="33" y="29" width="434" height="193" rx="17" fill="#251f39"/><rect x="38" y="34" width="424" height="183" rx="13" fill="#ffe3bc"/><path d="M38 92H462V113H38Z" fill="#ffa148"/><path d="M38 113H462V136H38Z" fill="#fa6164"/><path d="M38 136H462V164H38Z" fill="#a954a1"/><path d="M38 164H462V188H38Z" fill="#513777"/><text x="58" y="75" fill="#241b36" font-size="32" font-weight="bold" font-style="italic">'+label+'</text><text x="438" y="70" text-anchor="end" font-family="monospace" font-size="15" fill="#281c36">'+sub+'</text><rect x="80" y="96" width="340" height="102" fill="#242037" rx="51"/><rect x="188" y="126" width="124" height="42" rx="7" fill="#9f89b1"/><path d="M189 127H221Q227 146 221 167H189ZM311 127H289Q283 146 289 167H311Z" fill="#100e20"/>'+reel(134)+reel(366)+'<path d="M83 296L104 237H396L417 296Z" fill="#693760" stroke="#f8b3b4"/>'+[128,185,315,372].map(x=>'<circle cx="'+x+'" cy="274" r="10" fill="#1c1631"/>').join('')+[24,476].map(x=>[24,277].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="6" fill="#582848"/><path d="M'+(x-4)+' '+y+'h8" stroke="#fddaba" stroke-width="2"/>').join('')).join('')+'</svg>'
-};
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-function shuffled(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let game=null,prize='',vRecorder=null;
-const savedSource=local&&hasClips?'Saved Sarvam recording':'English practice · eSpeak NG';
-function fileset(){
- return [[0,'The station','Which platform did the courier leave from?','4','6','5'],[3,'The caller','Which four digits end the phone number?','3210','3201','2310'],[1,'The drop','When does the delivery window close?','11:45','10:15','11:15']].map(([i,label,q,a,b,c])=>{
- const s=scenarios[i];return {label,q,a,opts:shuffled([a,b,c]),id:s.id,text:hasClips?s.text:s.en,alt:s.alt,source:savedSource,wer:hasClips?by(s.id).wer:null}
- })
-}
-function newset(){
- let n=pick(['07042','00819','06301','09126','04562']),p=pick(['4','7','3','9']),b=pick(['2','5','6']),t=pick(['15','45','30']),u=t==='15'?'45':'15';
- return [
- ['The locker','Which locker holds the tape?',n,n.slice(1),n.slice(0,-2)+n[4]+n[3],'Tape locker '+n+' mein hai. Shuru ke zero yaad rakhna.','Locker code. '+digitWords(n)+'.'],
- ['The correction','Which gate is the final meeting point?',p,b,'8','Gate '+b+' par mat aana. Last minute change hai, gate '+p+' par milna.','Final gate number '+p+' hai. Main gate '+p+' par hoon.'],
- ['The deadline','What time does the studio close?','9:'+t,'9:'+u,'8:'+t,'Studio 8:'+t+' par khulega aur 9:'+t+' par band hoga.','Studio band hoga raat ko nau bajkar '+({'15':'pandrah','30':'tees','45':'paintalis'})[t]+' minute par.']
- ].map(([label,q,a,b,c,text,alt])=>({label,q,a,opts:shuffled([a,b,c]),text,alt,source:'Sarvam · generated case'}))
-}
-function vaultPage(html){
- if(!page('vault'))return;
- document.body.classList.add('vault');app.innerHTML='<div class="vwrap">'+html+'</div>'
-}
-function lobby(){
- vaultPage('<div class="columns"><div><div class="over">Kaam &nbsp; / &nbsp; Audio mystery &nbsp; • &nbsp; 01</div><h1>Voice <i>Vault</i></h1><h2>The missing tape</h2><p>Your friend hid a message on a cassette. Follow the courier’s trail through three voice notes to unlock it. Listen carefully. One wrong digit keeps the tape locked.</p><div class="row"><button class="gold" id="begin">▶ &nbsp; Play the mystery</button><button id="makeTape">Make one for a friend</button></div><small>About 90 seconds · Sound on · No API calls to start</small></div><div class="deck"><div class="row split"><span class="over">● &nbsp; Locked</span><span>00 / 03</span></div>'+tape('For your ears only','SIDE A')+'<div class="row split"><span>'+savedSource+'</span><span>3 clues</span></div></div></div><div class="strip"><div><b>01</b> Listen to the voice note.</div><div><b>02</b> Pick the detail you heard.</div><div><b>03</b> Unlock the message together.</div></div><details><summary>How does playing help Sarvam?</summary><p>Kaam saves your first choice, replay count and any second attempt to Feedback. With local preview access, you can hear the clue rewritten for clarity. A miss can reflect memory, attention or the voice. Review the recording before reporting a speech issue.</p></details>');
- $('begin').onclick=()=>beginVault(false,'');$('makeTape').onclick=creator
-}
-function creator(){
- vaultPage('<div class="vform deck"><div class="over">Pass & play &nbsp; / &nbsp; One device</div><h2>Leave a message for a friend.</h2><p>Record a surprise, then hand them the device. They need three correct answers to hear it. This is a game, so keep real secrets out of it.</p><div class="row"><button id="recordTape">● Record up to 20 seconds</button><button id="seal" disabled class="gold">Lock recording →</button></div><small id="micState">Your recording stays in this tab. Reloading discards it.</small><audio id="previewTape" hidden controls></audio><hr><label>Or let Sarvam read your message<textarea id="letter" rows="3" maxlength="180" placeholder="Yaar, surprise! Aaj terrace par milte hain…" style="width:100%"></textarea></label><button id="speakTape" '+(live?'':'disabled')+'>Generate & lock with Sarvam</button><small>'+(live?'Typed messages go to Sarvam and may be cached locally. New Hinglish clues use up to three more requests during play.':'Requires local preview credentials. You can still record your own message.')+'</small><p><label><input type="checkbox" id="freshClues" '+(live?'checked':'disabled')+'> Generate new Hinglish clues</label></p><button id="cancelTape">Back</button></div>');
- let url='';
- $('cancelTape').onclick=()=>{if(url)URL.revokeObjectURL(url);lobby()};
- $('recordTape').onclick=async()=>{
- if(vRecorder){if(vRecorder.state==='recording')vRecorder.stop();return}
- busy=true;$('recordTape').disabled=true;$('seal').disabled=$('speakTape').disabled=$('cancelTape').disabled=true;
- let stream;
- try{
- stream=await navigator.mediaDevices.getUserMedia({audio:true});let rec=new MediaRecorder(stream),pieces=[];vRecorder=rec;
- rec.ondataavailable=e=>{if(e.data.size)pieces.push(e.data)};
- rec.onstop=()=>{clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());vRecorder=null;busy=false;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(pieces,{type:rec.mimeType}));$('previewTape').src=url;$('previewTape').hidden=false;$('seal').disabled=!pieces.length;$('speakTape').disabled=!live;$('cancelTape').disabled=false;$('recordTape').textContent='Record again';$('micState').textContent='Preview your message before locking it.'};
- rec.start();let timer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},20000);$('recordTape').disabled=false;$('recordTape').textContent='■ Stop recording';$('micState').textContent='Recording on this device…'
- }catch{stream?.getTracks().forEach(t=>t.stop());busy=false;vRecorder=null;$('recordTape').disabled=$('cancelTape').disabled=false;$('speakTape').disabled=!live;$('seal').disabled=!url;warn('Microphone unavailable. Allow access on localhost and retry.')}
- };
- $('seal').onclick=()=>beginVault($('freshClues').checked,url);
- $('speakTape').onclick=async()=>{let text=$('letter').value.trim();if(!text)return warn('Type a message first.');busy=true;$('speakTape').textContent='Making your tape…';app.querySelectorAll('button').forEach(b=>b.disabled=true);
- try{let r=await render(text,false);busy=false;if(url)URL.revokeObjectURL(url);beginVault($('freshClues').checked,r.url)}
- catch(e){busy=false;app.querySelectorAll('button').forEach(b=>b.disabled=false);$('seal').disabled=!url;$('speakTape').textContent='Generate & lock with Sarvam';warn(e.message)}}
-}
-function beginVault(fresh,url){
- if(prize.startsWith('blob:')&&prize!==url)URL.revokeObjectURL(prize);
- prize=url;game={cases:fresh?newset():fileset(),i:0,first:0,rows:[],id:Date.now().toString(36)};roomTape()
-}
-async function clipSrc(id){
- let r=await fetch((hasClips?'/clip/':'/practice/')+id,{headers:{'X-Session':token}});
- if(!r.ok)throw Error('Could not load this recording. Check local files.');
- return URL.createObjectURL(await r.blob())
-}
-function roomTape(){
- let g=game,i=g.i,c=g.cases[i],tries=0,mode='Original',plays=0,heard=false;
- vaultPage('<div class="columns playingCase"><div class="deck"><div class="row split"><span class="over">Clue 0'+(i+1)+' / 03</span><span id="tapeMode">'+c.source+'</span></div>'+tape(c.label,'0'+(i+1)+' / 03')+'<progress value="0" max="1" id="vprogress"></progress><audio id="vplayer"></audio><div class="row"><button class="gold" id="vplay">▶ Play clue</button><button id="vslow" hidden>Replay at 0.8×</button></div><small id="vstatus" role="status">'+(c.id?'Listen to the whole note to enable answers.':'Play generates speech using your local Sarvam access. Credits may apply.')+'</small></div><div><div class="over">'+i+' of 3 locks open <span class="locks">'+[0,1,2].map(n=>'<i class="'+(n<i?'lit':'')+'"></i>').join('')+'</span></div><h2>'+c.q+'</h2><div class="ans">'+c.opts.map((x,j)=>'<button disabled data-guess="'+x+'"><span>'+['A','B','C'][j]+' &nbsp; / &nbsp; </span>'+x+'</button>').join('')+'</div><div id="reaction" aria-live="polite"></div><div class="row"><button id="valt" hidden>Hear clearer wording</button><button id="vnext" class="gold" hidden>Next clue →</button></div><small id="vhelp"></small></div></div>');
- let a=$('vplayer'),v=$('vplay'),status=$('vstatus'),buttons=[...app.querySelectorAll('[data-guess]')],done=false;
- function enable(){buttons.forEach(b=>b.disabled=done||!heard||b.dataset.tried==='yes')}
- a.ontimeupdate=()=>{if(a.duration&&$('vprogress'))$('vprogress').value=a.currentTime/a.duration};
- a.onended=()=>{plays++;heard=true;enable();v.textContent='▶ Replay';$('vslow').hidden=done;status.textContent='Choose what you heard. '+plays+' full play'+(plays===1?'':'s')+'.';app.classList.remove('spin')};
- async function play(rate,alt=false){
- busy=true;v.disabled=$('vslow').disabled=$('valt').disabled=true;buttons.forEach(b=>b.disabled=true);warn('');
- try{
- a.pause();app.classList.remove('spin');status.textContent='Loading audio…';
- if(alt){let r=await render(c.alt,false);a.src=r.url;mode='Reworded';heard=false;plays=0;$('tapeMode').textContent='Sarvam · reworded';$('valt').hidden=true}
- if(!a.src){if(c.id){clipURL=await clipSrc(c.id);a.src=clipURL}else a.src=(await render(c.text,false)).url}
- a.currentTime=0;a.playbackRate=rate;await a.play();app.classList.add('spin');v.textContent='↻ Restart';status.textContent='Playing at '+rate+'×';mode=mode.split(' · ')[0]+(rate===1?'':' · slowed');
- }catch(e){warn(e.message);status.textContent='Tap play to try again.'}
- finally{busy=false;v.disabled=$('vslow').disabled=$('valt').disabled=false;enable()}
- }
- v.onclick=()=>play(1);$('vslow').onclick=()=>play(.8);$('valt').onclick=()=>play(1,true);
- buttons.forEach(b=>b.onclick=()=>{
- if(!heard||done||busy)return;
- a.pause();app.classList.remove('spin');let guess=b.dataset.guess,ok=guess===c.a;tries++;if(ok&&tries===1)g.first++;
- let note={type:'Voice Vault',round:g.id,clue:c.label,source:mode.startsWith('Reworded')?'Sarvam · reworded':c.source,script:mode.startsWith('Reworded')?c.alt:c.text,question:c.q,expected:c.a,selected:guess,attempt:tries,playback:mode,fullPlays:plays,result:ok?'Matched':'Missed · cause unverified',observation:'',suggestion:''};
- if(c.wer!=null&&!mode.startsWith('Reworded'))note.originalWER=(c.wer*100).toFixed(1)+'%';
- add(note);g.rows.push(note);b.dataset.tried='yes';b.disabled=true;
- if(ok){done=true;enable();b.style.background='#1f635c';b.style.opacity=1;$('reaction').innerHTML='<h2 class="pass">Lock '+(i+1)+' open.</h2>';$('vnext').hidden=false;$('vnext').textContent=i===2?'Unlock the tape →':'Next clue →';$('vnext').onclick=()=>{if(++g.i===3)finishTape();else roomTape()};$('valt').hidden=$('vslow').hidden=v.hidden=true;$('vhelp').textContent='Attempt saved to Feedback.';status.textContent='Clue solved.'}
- else{b.style.textDecoration='line-through';$('reaction').textContent='That didn’t open it. Replay the clue or try a different answer.';$('valt').hidden=!live||mode.startsWith('Reworded');$('vhelp').textContent=live&&!$('valt').hidden?'Clearer wording uses Sarvam TTS and may use credits.':'Try the slow replay. Your first choice is already saved.'}
- })
-}
-function finishTape(){
- let g=game;
- vaultPage('<div class="columns"><div><div class="over">Unlocked &nbsp; / &nbsp; 03 of 03</div><h1 class="reveal">Side <i>B</i></h1><h2>'+(prize?'A message just for you.':'A note from tomorrow.')+'</h2>'+(prize?'<audio controls id="reward"></audio>':'<p>“Yaad hai woh idea jo hum kal se start karne wale the? Tumne aaj start kar diya. That’s how we got here.”</p><small>Fictional message · Side B</small>')+'<div class="row" style="margin-top:20px"><button class="gold" id="passOn">Make a new tape</button><button id="backStart">Home</button></div></div><div class="deck"><div class="over">Listening report</div><h2>'+g.first+' / 3 on the first try</h2><div class="locks">'+g.cases.map(c=>'<i class="'+(g.rows.find(r=>r.clue===c.label).result==='Matched'?'lit':'')+'"></i>').join('')+'</div><p>Which words were hard to catch? Review the original clues below.</p><button id="reviewVault">Review & export ↓</button></div></div><div id="vlogs">'+g.cases.map((c,i)=>{
- let rows=g.rows.filter(r=>r.clue===c.label),r=rows[0];return '<div class="log"><div class="over">'+c.label+'</div><h2>'+r.selected+' '+(r.selected===c.a?'✓':'→ '+c.a)+'</h2><p>'+esc(c.text)+'</p><small>'+r.source+' · '+rows.map(x=>esc(x.playback)+' / '+x.selected).join(' → ')+(r.originalWER?' · Original round-trip WER '+r.originalWER:'')+'</small><label>What did you hear?<input style="width:100%" data-vnote="'+i+'" placeholder="Optional listening observation"></label><label>Suggested improvement<input style="width:100%" data-vfix="'+i+'" placeholder="Example: pronounce the code digit by digit"></label></div>'
- }).join('')+'<small>Replays, retries and elimination can change the result. A missed answer alone does not establish a speech defect.</small><div class="row"><button class="gold" id="downloadVault">Download feedback ↓</button><button id="allVault">All feedback</button></div></div>');
- if(prize)$('reward').src=prize;
- else if(hasClips){
-  const player=document.createElement('audio');player.controls=true;player.id='ending';
-  $('passOn').parentElement.before(player);
-  clipSrc('control-08').then(url=>{if(player.isConnected){clipURL=url;player.src=url}else URL.revokeObjectURL(url)}).catch(()=>{player.replaceWith('Kal milte hain.')})
- }else if('speechSynthesis' in window){
-  const speak=document.createElement('button');speak.textContent='▶ Play ending · Device voice';
-  speak.onclick=()=>{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('Remember the idea you kept putting off until tomorrow? Today you started. That is how we got here. See you tomorrow.'))};
-  $('passOn').parentElement.before(speak)
- }
- $('passOn').onclick=creator;$('backStart').onclick=lobby;$('reviewVault').onclick=()=>$('vlogs').scrollIntoView();$('downloadVault').onclick=()=>$('export').click();$('allVault').onclick=()=>$('report').click();
- for(let k of ['vnote','vfix'])app.querySelectorAll('[data-'+k+']').forEach(el=>el.oninput=()=>{let row=g.rows.find(r=>r.clue===g.cases[+el.dataset[k]].label);row[k==='vnote'?'observation':'suggestion']=el.value;persist();dirty=true})
-}
-$('vault').onclick=lobby;lobby()
-
+</script>
+<script src="/deck/tape.js"></script>
+<script src="/deck/game.js" data-language="__GAME_LANG__"></script>
+<script>
 (function(){
 try{
 let kaamSfxMuted=false;
@@ -725,7 +595,7 @@ if(kaamMuteBtn){
 }
 document.addEventListener('click',function(e){
  const t=e.target&&e.target.closest&&e.target.closest('button');
- if(t&&!t.disabled)kaamPlayTick()
+ if(t&&!t.disabled&&t.id!=='muteSfx')kaamPlayTick()
 },true);
 const kaamApp=document.getElementById('app');
 if(kaamApp&&window.MutationObserver){
@@ -738,26 +608,6 @@ if(kaamApp&&window.MutationObserver){
    }catch{}
   }
  }).observe(kaamApp,{childList:true,subtree:true});
- function kaamMarkBusy(el){
-  if(!el||!el.classList)return;
-  try{el.classList.toggle('kaamBusyText',/…\s*$/.test(el.textContent||''))}catch{}
- }
- new MutationObserver(function(muts){
-  for(const m of muts){
-   kaamMarkBusy(m.target.nodeType===3?m.target.parentElement:m.target);
-   if(m.type==='childList')for(const n of m.addedNodes)kaamMarkBusy(n.nodeType===3?n.parentElement:n)
-  }
- }).observe(kaamApp,{subtree:true,childList:true,characterData:true});
- new MutationObserver(function(muts){
-  for(const m of muts){
-   const b=m.target;
-   if(!(b instanceof Element)||!b.matches||!b.matches('[data-guess]'))continue;
-   try{
-    if(b.style&&b.style.background&&!b.classList.contains('kaam-correct')){b.classList.remove('kaam-wrong');b.classList.add('kaam-correct')}
-    else if(b.style&&b.style.textDecoration==='line-through'&&!b.classList.contains('kaam-wrong')){b.classList.add('kaam-wrong')}
-   }catch{}
-  }
- }).observe(kaamApp,{subtree:true,attributes:true,attributeFilter:['style']})
 }
 }catch(e){}
 })();

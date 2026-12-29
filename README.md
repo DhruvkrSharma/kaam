@@ -2,15 +2,19 @@
 
 Team retro | Abhinav Shakya and Dhruv Kumar | Sarvam Year-End Hackathon · Beta Testers
 
-**Can your friend unlock a message using only their ears?** Hide a surprise on a virtual cassette. A friend follows three spoken clues on the same device. The game records where a listener missed a detail and lets the team inspect the exact wording that caused confusion.
+Three audio clues unlock a message on Side B. Play solo, share a device for a two-player duel or make a surprise tape for a friend. The game records each guess and keeps the script for review in **Voice lab → Feedback**.
 
-## Play your first round
+## Start here
 
-1. Choose **Play the mystery**. Play each note to the end, then pick the detail you heard. Unlock all three to reveal Side B. The local demo uses saved Sarvam speech. Public practice uses English eSpeak NG clips and a device voice for the ending where available.
-2. Choose **Make one for a friend**. Record up to 20 seconds locally or let Sarvam’s latest TTS model speak a fictional message. Hand the device to another player. A recording stays in that tab. A typed message goes to Sarvam and may be cached on the local server. The game does not encrypt or deliver private messages. Use fictional details.
-3. For a new Hinglish round, set TTS_LANG=hi-IN and enable generated clues. The game varies a locker code, a corrected gate and a deadline. Each new clue and alternate reading can cost a synthesis request under normal chunk settings. The built-in demo is available without a key.
-4. After a miss, slow the clip down or try alternative wording with preview access. Read the report on Side B. Add listening notes, suggest a change and download the Markdown. The export includes all session feedback but excludes the game reward. Clear old feedback before starting an independent review.
-5. First-try score counts clues answered correctly on the first selection, including replays. Repeated guesses and elimination can improve the score. A miss cannot by itself identify a model error or establish a pronunciation improvement.
+1. From the directory containing `run.py`, run `python run.py` (Windows also accepts `py run.py`). Open http://127.0.0.1:8000. The first run needs internet for Python packages. The app creates a blank local .env if needed.
+2. For live speech, keep your existing private **.env** in this directory. Set **SARVAM_API_KEY**, **TTS_MODEL_NAME** or **TTS_MODEL_ID** (ID takes priority), and **TTS_LANG=hi-IN** for Hinglish or **en-IN** for English. Restart the launcher and refresh the page. Never commit your .env or private recordings.
+3. The home screen shows the selected source. Choose **Change** to switch to saved audio or check setup instructions. Local configured games default to Sarvam. The label on the home screen means the settings are present. The first clue verifies provider access.
+4. Select **Play solo** or **2 players**. Live play randomizes the script values locally. Each clue requests fresh speech through the existing protected POST /render endpoint, bypassing the local speech cache. The waveform comes from the returned audio. The player shows cumulative successful synthesis calls and the latest generation time. A normal game uses three calls. Rewording, typed messages, playing a live ending, additional chunks and retrying after errors can use credits. Leaving a game stops waiting but cannot undo an upstream call. The counters are not a billing statement.
+5. Listen to the full note. Use Space to pause/play, 1–3 to answer or tap an option. Press the speed button for 0.8×. A replay uses the same audio. In solo mode, solve each clue and score one point per correct first guess. In a duel, listen together, pick privately, then hand over the device. One guess per player per clue, with scores revealed after both choices. A duel is local to one tab.
+6. Select **Make a tape for a friend** for the original pass-and-play game. A microphone message stays in this tab. Typed messages go to Sarvam and may be cached locally. Use fictional details. There is no secure messaging or remote delivery.
+7. At the end, review the scripts, leave listening notes and export all session feedback. The export excludes the surprise. Replays and elimination can affect scores. Review a recording before attributing a miss to the voice model.
+
+If the player reports a failed synthesis, retry or explicitly restart using saved audio. Check the selected model, voice, language, key and local quota. A 403 on the local route can also mean a stale browser session after a restart. The public build serves practice clips only. It never exposes the preview token. No private WAVs or keys ship in this source package.
 
 ## 60-second team demo
 
@@ -28,7 +32,7 @@ python run.py
 
 Windows also supports `py run.py`. The first launch installs dependencies into .venv and requires internet. Open [Kaam](http://127.0.0.1:8000). If the port is occupied use `python run.py --port 8001`. Stop with Ctrl+C.
 
-The original 49 preview recordings work locally without an API key. The launcher copies .env.example to .env on first launch. To make new speech, use your authorized local SARVAM_API_KEY and TTS_MODEL_NAME or TTS_MODEL_ID in that file, then restart. Keep the preview identifier, private docs, credentials and WAVs off public channels. No external key is included. The only active app is this FastAPI project.
+If you already have the original 49 preview recordings, they work locally without an API key in tts-eval/audio/. The launcher copies .env.example to .env on first launch. To make new speech, use your authorized local SARVAM_API_KEY and TTS_MODEL_NAME or TTS_MODEL_ID in that file, then restart. Keep the preview identifier, private docs, credentials and WAVs off public channels. No external key is included. The only active app is this FastAPI project.
 
 ## Local API settings
 
@@ -80,3 +84,8 @@ Use the standard uvicorn app:app launch with KAAM_LOCAL unset. Render also disab
 - `python run.py test` runs offline regression tests, including simulated API responses.
 - `python run.py hooks` installs the original repository guards in a Git checkout. Set TTS_MODEL_NAME and PREVIEW_HOST in your terminal for those hooks.
 - The original `python run.py generate` and `python run.py score` commands are for maintenance only and can spend credits. The UI uses a fixed snapshot of this run and verifies original hashes. Replacing a run requires refreshing the embedded data. Keep the original copies.
+
+
+## Game regression checks
+
+Run `python run.py test` for the Python suite. To run the optional browser checks, use an environment with the project requirements and Playwright installed, then run `python -m playwright install chromium` and `python tests/browser_deck.py`. Set CHROMIUM_PATH to an existing Chromium executable if needed. The checks use temporary storage, a fake microphone and mocked speech. No API credit is required. A separate test sends an SDK request through a mock HTTP transport to verify the request payload.

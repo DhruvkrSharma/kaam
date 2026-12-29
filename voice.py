@@ -23,7 +23,7 @@ def authorize(req):
     if req.method=='POST' and req.headers.get('origin')!=str(req.base_url).rstrip('/'):
         raise HTTPException(403,'Open the app in the same local browser.')
 def configured():
-    return bool(os.getenv('SARVAM_API_KEY') and (os.getenv('TTS_MODEL_ID') or os.getenv('TTS_MODEL_NAME')))
+    return bool(os.getenv('SARVAM_API_KEY','').strip() and (os.getenv('TTS_MODEL_ID') or os.getenv('TTS_MODEL_NAME','')).strip())
 def audio_info(blob):
     with wave.open(io.BytesIO(blob)) as w:
         if w.getcomptype()!='NONE' or w.getnframes()<1:raise ValueError()
@@ -61,8 +61,18 @@ def synth(parts,refresh=False):
             calls+=1
             times.append(round((time.perf_counter()-start)*1000))
             if not blob or meta.get('error'):
-                code=re.search(r'(?<!\d)(400|401|403|422|429|500|502|503)(?!\d)',str(meta.get('error','')))
-                raise ValueError('Synthesis failed on chunk '+str(len(blobs)+1)+(' · HTTP '+code.group() if code else '')+'. Check local access, length and quota.')
+                status = meta.get('status')
+                if status not in (400, 401, 403, 422, 429, 500, 502, 503):
+                    status = None
+                help_text = {
+                    401: 'Check SARVAM_API_KEY and restart Kaam.',
+                    403: 'Check access to the configured voice model.',
+                    429: 'Sarvam rate limit reached. Try again later.',
+                    400: 'Check the model, language and speaker combination.',
+                    422: 'Check the model, language and speaker combination.',
+                }.get(status, 'Check your connection and model access, then retry.')
+                tag = f' (HTTP {status})' if status else ''
+                raise ValueError(f'Synthesis failed{tag}. {help_text}')
             audio_info(blob)
             f.write_bytes(blob)
         blobs.append(blob)
