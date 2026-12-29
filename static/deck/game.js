@@ -9,7 +9,7 @@ function shuffled(a) {
 }
 let game = null,
   prize = '';
-const savedSource = local && hasClips ? 'Saved Sarvam recording' : 'English practice · eSpeak NG';
+const savedSource = edition ? 'Sarvam · Bulbul v3' : local && hasClips ? 'Saved Sarvam recording' : 'English practice · eSpeak NG';
 function fileset() {
   return [
     pick([
@@ -90,6 +90,7 @@ $('guide').onclick = () =>
  <ol><li>Play a tape and listen to the whole clue. You can pause or replay at a slower speed.</li>
  <li>Choose the detail you heard. Each correct first guess earns a point. In a solo game, retry missed clues to open all three locks.</li>
  <li>In a duel, both players listen together and take turns choosing in private. One pick each. The highest score after three clues wins.</li></ol>
+ <p><b>Human vs AI</b> · Write down the train number, platform and time. Compare with speech recognition in live mode, or practice solo with a recording.</p>
  <p><b>Keyboard</b> · Space to play or pause, 1–3 to answer, Enter to continue.</p>
  <p>Feedback records attempts, replays and clue scripts. A missed answer alone cannot establish a speech error. Review and export from Voice lab.</p>`,
   );
@@ -183,6 +184,7 @@ function screen(html) {
   app.innerHTML = '<div class="vwrap">' + html + '</div>';
 }
 function sourceName() {
+  if(edition) return 'Bulbul v3 · English';
   return useLive
     ? 'Sarvam live · ' + (hindi ? 'Hinglish' : 'English')
     : hasClips
@@ -190,6 +192,7 @@ function sourceName() {
       : 'Practice audio';
 }
 function sourcePanel() {
+  if(edition) return modal('About the audio', '<p>Bulbul reads fictional clues. Human vs AI compares your answers with AI answers extracted from a Saaras transcript. The result names each model used.</p><p>'+(edition.hosted?'The server prepares each fixed example on demand and caches it.':'Speech and model answers were generated before publication. Replays do not call an API.')+' Your answers stay in this tab.</p>');
   const d = modal(
     'Clue audio',
     `
@@ -226,9 +229,10 @@ function lobby() {
  <div class="eyebrow"><i></i> Audio mystery &nbsp;/&nbsp; Vol. 01</div>
  <h1>Voice<br><em>Vault</em><span class="burst">${icon('star')}</span></h1>
  <p>Three voice notes. One hidden message.<br>Catch the clues to unlock Side B.</p>
- ${useLive ? '<small class="credit">Sarvam live · New clues use API credits</small>' : ''}
+ ${useLive ? '<small class="credit">Sarvam configured · Live play uses credits</small>' : ''}
  <div class="actions"><button id="begin"  class="primary">${icon('play')} Play solo</button>
  <button id="duel">${icon('duo')} 2 players</button></div>
+ <button id="stationMode">${icon('phones')} Human vs AI ${icon('arrow')}</button>
  <button class="textBtn" id="makeTape">${icon('mic')} Make a tape for a friend ${icon('arrow')}</button>
  </div>
  <div class="art">
@@ -242,7 +246,14 @@ function lobby() {
   $('source').onclick = sourcePanel;
   $('begin').onclick = () => start(false);
   $('duel').onclick = () => start(true);
-  $('makeTape').onclick = creator;
+  $('stationMode').onclick = openChallenge;
+  if(edition)$('stationMode').innerHTML=icon('phones')+' Human vs AI '+icon('arrow');
+  if(edition){
+    $('makeTape').innerHTML=icon('phones')+' Blind voice battle '+icon('arrow');
+    $('makeTape').onclick=()=>stationRound(true);
+    $('source').querySelector('span').textContent='About';
+    $('cost').textContent=Object.keys(edition.languages).length+' Indian '+(Object.keys(edition.languages).length===1?'language':'languages')+' in Human vs AI · '+(edition.hosted?'On-demand and cached':'Pre-generated audio and AI answers');
+  }else $('makeTape').onclick = creator;
   let back = false;
   $('flip').onclick = () => {
     back = !back;
@@ -403,6 +414,7 @@ function roomTape() {
           const r = await render(rewrite ? c.alt : c.text, true, controller.signal);
           g.calls += r.calls;
           srcInfo = 'Sarvam live · ' + r.info;
+          $('tapeMode').textContent = 'Sarvam TTS ✓';
           $('meter').textContent =
             g.calls +
             ' call' +
@@ -419,6 +431,14 @@ function roomTape() {
             $('tapeMode').textContent = 'Sarvam · reworded';
           }
         } else {
+          if(edition){
+            status.textContent='Loading Bulbul audio…';
+            const track=await publicTrack(c.id,controller.signal);
+            if(controller.signal.aborted)return;
+            a.src=track.url;
+            srcInfo=c.source;
+            $('meter').textContent=edition.hosted?'On demand / cached':'Pre-generated';
+          }else{
           status.textContent = 'Loading recording…';
           const res = await fetch((hasClips ? '/clip/' : '/practice/') + c.id, {
             signal: controller.signal,
@@ -430,6 +450,7 @@ function roomTape() {
           clipURL = URL.createObjectURL(blob);
           a.src = clipURL;
           srcInfo = c.source;
+          }
         }
         paintWave(a.src, $('waveform'));
       }
@@ -698,14 +719,14 @@ function finishTape() {
       ? 'Yaad hai woh idea jo hum kal se start karne wale the? Tumne aaj start kar diya.'
       : 'Remember the idea we kept putting off until tomorrow? Today, you made a start. This is how we got here.';
   screen(`<div class="topbar"><button class="textBtn" id="backStart">${icon('back')} Home</button>
- <span class="eyebrow">Session complete · ${g.calls} successful TTS calls for clues</span></div>
+ <span class="eyebrow">Session complete · ${edition?'Bulbul v3':g.calls+' successful TTS calls for clues'}</span></div>
  <section class="result"><div><div class="eyebrow">${g.duel ? `Player 1 · ${a} &nbsp; / &nbsp; Player 2 · ${b}` : `${a} of 3 on the first try`}</div>
  <h1 class="reveal">${title}</h1>
  ${
    prize
      ? '<p>A message for you.</p><audio id="reward" controls></audio>'
      : `<p>“${ending}”</p>
- ${useLive ? '<button id="ending">Hear Side B · uses credits</button><audio id="reward" controls hidden></audio>' : '<button id="ending">Hear Side B · device voice</button>'}`
+ ${edition?'<button id="ending">Hear Side B</button><audio id="reward" controls hidden></audio>':useLive ? '<button id="ending">Hear Side B · uses credits</button><audio id="reward" controls hidden></audio>' : '<button id="ending">Hear Side B · device voice</button>'}`
  }
  <div class="actions"><button id="again" class="primary">Play again ${icon('restart')}</button><button id="passOn">Make a tape</button></div></div>
  <div class="artwork">${cassette('You found me!', 'B')}</div></section>
@@ -721,13 +742,13 @@ function finishTape() {
  <button id="downloadVault">Export all feedback</button> <button id="allVault">All feedback</button>
  </details>`);
   if (prize) $('reward').src = prize;
-  else if (useLive)
+  else if (edition || useLive)
     $('ending').onclick = async () => {
       const btn = $('ending');
       busy = true;
       btn.disabled = true;
       try {
-        const r = await render(ending, false);
+        const r = edition ? await publicTrack('ending') : await render(ending, false);
         $('reward').src = r.url;
         $('reward').hidden = false;
         btn.hidden = true;
@@ -748,7 +769,10 @@ function finishTape() {
     };
   else $('ending').hidden = true;
   $('backStart').onclick = lobby;
-  $('passOn').onclick = creator;
+  if(edition){
+    $('passOn').textContent='Human vs AI';
+    $('passOn').onclick=openChallenge;
+  }else $('passOn').onclick = creator;
   $('again').onclick = () => {
     if (!busy) {
       start(g.duel, prize);
@@ -767,5 +791,14 @@ function finishTape() {
         }),
     );
 }
+function openChallenge() {
+  if (busy) return;
+  stationRound();
+}
+$('aiMenu').onclick = openChallenge;
 $('vault').onclick = lobby;
-lobby();
+const requestedStation = new URLSearchParams(location.search).get('station');
+if(edition && Object.prototype.hasOwnProperty.call(edition.languages,requestedStation)){
+  stationLanguage=requestedStation;
+  stationRound();
+}else lobby();

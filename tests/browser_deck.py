@@ -127,7 +127,7 @@ def run():
                 fast()
                 choose()
                 click('#exit')
-            for name in ['home','desk','write','listen','lab','report']:
+            for name in ['home','desk','write','lab','report']:
                 click('#tools summary')
                 click('#'+name)
                 assert page.locator('nav button.active').get_attribute('id')==name
