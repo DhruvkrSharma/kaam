@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaam · Voice Vault</title>
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#140f20"><meta name="description" content="Kaam - Voice Vault: an audio mystery built on recorded and synthesized speech."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 32'%3E%3Crect width='30' height='32' rx='7' fill='%23140f20'/%3E%3Cpath d='M3 13v6m6-12v18m6-22v26m6-19v12m6-9v6' stroke='%23ffcf6b' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"><title>Kaam · Voice Vault</title>
 <style>
 :root{
 --paper:#f3ead9;--surface:#fffaf0;--ink:#1c1526;--ink-soft:#5c5169;--line:#e4d7bd;
@@ -209,7 +209,7 @@ body.vault{background:var(--deep);color:var(--deep-ink);min-height:100vh;backgro
 @media(max-width:850px){.vault .columns{grid-template-columns:1fr;gap:26px}.vault .strip{grid-template-columns:1fr;gap:14px}.vault .vwrap{padding:20px 0}.vault .deck{max-width:520px;width:100%;margin:auto}.vault .tape{max-width:350px}.vault nav{position:static;box-shadow:none;overflow:auto;flex-wrap:nowrap;justify-content:start;width:100%;display:flex}.vault nav button{flex-shrink:0}.vault header .wrap{padding-block:10px}.vault #mode{display:none}.vault .columns.playingCase .deck{order:2}.vault .columns.playingCase .tape{max-width:210px;margin:5px auto}.vault .columns.playingCase .ans{grid-template-columns:repeat(3,1fr)}.vault .ans button span{display:none}.vault .ans button:not(nav button){font-size:16px;text-align:center;padding:12px 2px}}
 @media(max-width:850px){body.vault{padding-bottom:0}}
 </style>
-<header><div class="wrap"><div class="logo"><svg width="30" height="32" viewBox="0 0 30 32" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M3 13v6m6-12v18m6-22v26m6-19v12m6-9v6"/></svg>Kaam</div><nav><button id="vault">Voice Vault</button><button id="desk">Agent QA</button><button id="home">Recall</button><button id="write">Compose</button><button id="listen">Recordings</button><button id="lab">Stress tests</button><button id="report">Feedback</button></nav><span id="mode"></span></div></header>
+<header><div class="wrap"><div class="logo"><svg width="30" height="32" viewBox="0 0 30 32" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M3 13v6m6-12v18m6-22v26m6-19v12m6-9v6"/></svg>Kaam</div><nav><button id="vault">Voice Vault</button><button id="desk">Agent QA</button><button id="home">Recall</button><button id="write">Compose</button><button id="listen">Recordings</button><button id="lab">Stress tests</button><button id="report">Feedback</button></nav><span class="row"><span id="mode"></span><button id="muteSfx" type="button" aria-pressed="false" aria-label="Mute sound effects" title="Mute sound effects"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 10v4h4l5 5V5L7 10H3Z"/><path d="M16 9a4 4 0 0 1 0 6M19 7a8 8 0 0 1 0 10" id="muteWaves"/></svg></button></span></div></header>
 <main class="wrap"><div id="error" role="alert"></div><div id="composeTop"></div><div id="app"></div></main>
 <footer class="wrap">KAAM &nbsp; / &nbsp; Team retro · Sarvam Beta Testers &nbsp; · &nbsp; <span id="count"></span> &nbsp; <button id="export">Export feedback ↓</button></footer>
 <script>
@@ -654,6 +654,73 @@ function finishTape(){
  for(let k of ['vnote','vfix'])app.querySelectorAll('[data-'+k+']').forEach(el=>el.oninput=()=>{let row=g.rows.find(r=>r.clue===g.cases[+el.dataset[k]].label);row[k==='vnote'?'observation':'suggestion']=el.value;persist();dirty=true})
 }
 $('vault').onclick=lobby;lobby()
+
+(function(){
+try{
+let kaamSfxMuted=false;
+try{kaamSfxMuted=localStorage.getItem('kaam-sfx-muted')==='1'}catch{}
+let kaamSfxCtx=null;
+function kaamTone(freq,dur,type,gain,delay,glideTo){
+ if(kaamSfxMuted)return;
+ try{
+  kaamSfxCtx=kaamSfxCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(kaamSfxCtx.state==='suspended')kaamSfxCtx.resume();
+  const t0=kaamSfxCtx.currentTime+(delay||0),osc=kaamSfxCtx.createOscillator(),g=kaamSfxCtx.createGain();
+  osc.type=type||'sine';osc.frequency.setValueAtTime(freq,t0);
+  if(glideTo)osc.frequency.exponentialRampToValueAtTime(glideTo,t0+dur);
+  g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(gain||.05,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  osc.connect(g);g.connect(kaamSfxCtx.destination);osc.start(t0);osc.stop(t0+dur+.03)
+ }catch{}
+}
+const kaamPlayTick=()=>kaamTone(620,.045,'sine',.03);
+const kaamPlaySuccess=()=>{kaamTone(523.25,.09,'triangle',.05);kaamTone(783.99,.15,'triangle',.05,.07)};
+const kaamPlayFail=()=>kaamTone(220,.18,'sine',.045,0,150);
+function kaamPaintMute(){
+ const b=document.getElementById('muteSfx'),w=document.getElementById('muteWaves');
+ if(!b)return;
+ const label=kaamSfxMuted?'Unmute sound effects':'Mute sound effects';
+ b.setAttribute('aria-pressed',String(kaamSfxMuted));
+ b.setAttribute('aria-label',label);
+ b.title=label;
+ if(w)w.style.display=kaamSfxMuted?'none':''
+}
+const kaamMuteBtn=document.getElementById('muteSfx');
+if(kaamMuteBtn){
+ kaamPaintMute();
+ kaamMuteBtn.addEventListener('click',()=>{
+  kaamSfxMuted=!kaamSfxMuted;
+  try{localStorage.setItem('kaam-sfx-muted',kaamSfxMuted?'1':'0')}catch{}
+  kaamPaintMute()
+ })
+}
+document.addEventListener('click',function(e){
+ const t=e.target&&e.target.closest&&e.target.closest('button');
+ if(t&&!t.disabled)kaamPlayTick()
+},true);
+const kaamApp=document.getElementById('app');
+if(kaamApp&&window.MutationObserver){
+ new MutationObserver(function(muts){
+  for(const m of muts)for(const node of m.addedNodes){
+   if(!(node instanceof Element))continue;
+   try{
+    if(node.matches('.pass,.ok')||node.querySelector('.pass,.ok'))kaamPlaySuccess();
+    else if(node.matches('.miss')||node.querySelector('.miss'))kaamPlayFail()
+   }catch{}
+  }
+ }).observe(kaamApp,{childList:true,subtree:true});
+ function kaamMarkBusy(el){
+  if(!el||!el.classList)return;
+  try{el.classList.toggle('kaamBusyText',/…\s*$/.test(el.textContent||''))}catch{}
+ }
+ new MutationObserver(function(muts){
+  for(const m of muts){
+   kaamMarkBusy(m.target.nodeType===3?m.target.parentElement:m.target);
+   if(m.type==='childList')for(const n of m.addedNodes)kaamMarkBusy(n.nodeType===3?n.parentElement:n)
+  }
+ }).observe(kaamApp,{subtree:true,childList:true,characterData:true})
+}
+}catch(e){}
+})();
 
 
 </script></html>
