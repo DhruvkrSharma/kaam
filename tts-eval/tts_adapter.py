@@ -1,7 +1,9 @@
 import os, re, base64
-from sarvamai import SarvamAI
+def SarvamAI(**kwargs):
+    from sarvamai import SarvamAI as Client
+    return Client(**kwargs)
 
-TIMEOUT = int(os.environ.get("TTS_TIMEOUT", "90"))
+
 
 _sdk_client = None
 
@@ -11,12 +13,14 @@ def _get_client():
         # DO NOT pass base_url or environment. Let the SDK default to api.sarvam.ai.
         _sdk_client = SarvamAI(
             api_subscription_key=os.environ["SARVAM_API_KEY"],
-            timeout=TIMEOUT
+            timeout=int(os.getenv("TTS_TIMEOUT") or 90)
         )
     return _sdk_client
 
-def tts(text, language_code="en-IN"):
+def tts(text, language_code=None):
     """Generate TTS. Returns (audio_bytes, meta)."""
+    language_code = language_code or os.environ.get("TTS_LANG") or "en-IN"
+    language_code = {"hi":"hi-IN","hinglish":"hi-IN","en":"en-IN"}.get(language_code,language_code)
     # Read at call time so importing this module (tests, tooling) needs no secrets.
     model = os.environ.get("TTS_MODEL_ID") or os.environ.get("TTS_MODEL_NAME")
     if not model:
@@ -51,4 +55,4 @@ def tts(text, language_code="en-IN"):
         }
         return audio, meta
     except Exception as e:
-        return b"", {"error": str(e)[:200]}
+        return b"", {"error": "Synthesis failed", "status": getattr(e,"status_code",None)}

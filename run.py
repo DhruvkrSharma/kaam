@@ -20,7 +20,8 @@ PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 REQUIREMENTS = ROOT / "requirements.txt"
 INSTALLED = VENV / ".requirements.sha256"
 COMMANDS = {
-    "demo": ["-m", "uvicorn", "app:app", "--port", "8000"],
+    "settings": ["settings.py"],
+    "demo": ["-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--no-proxy-headers", "--port", "8000"],
     "test": ["-m", "pytest", "-q", "tests"],
     "generate": ["tts-eval/generate.py"],
     "score": ["tts-eval/score.py"],
@@ -83,7 +84,15 @@ def main() -> None:
         args = [bash, "tts-eval/hooks/install.sh"]
     else:
         install()
-        if command != "test":
+        if command == "demo":
+            env["KAAM_LOCAL"] = "1"
+            if not (ROOT / ".env").exists():
+                shutil.copy(ROOT / ".env.example", ROOT / ".env")
+            port = subprocess.check_output([str(PYTHON),"settings.py","--port"],cwd=ROOT,text=True).strip()
+            COMMANDS["demo"][-1]=port
+            if any(a=="--port" or a.startswith("--port=") for a in extra):
+                COMMANDS["demo"]=COMMANDS["demo"][:-2]
+        elif command not in ("test","settings"):
             require_api_key()
         args = [str(PYTHON), *COMMANDS[command]]
 

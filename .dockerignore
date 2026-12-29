@@ -1,0 +1,11 @@
+.git
+.venv
+.env*
+.private
+.secrets
+**/audio
+**/*.wav
+**/generation.jsonl
+**/__pycache__
+
+!practice/*.wav

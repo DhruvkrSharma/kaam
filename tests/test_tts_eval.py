@@ -102,8 +102,8 @@ def test_tts_adapter_reads_runtime_config_and_uses_sdk(monkeypatch):
     client_config = {}
 
     class FakeClient:
-        def __init__(self, *, environment, api_subscription_key, timeout):
-            client_config.update({"environment": environment, "api_subscription_key": api_subscription_key, "timeout": timeout})
+        def __init__(self, *, api_subscription_key, timeout):
+            client_config.update({"api_subscription_key": api_subscription_key, "timeout": timeout})
             self.text_to_speech = self
 
         def convert(self, **kwargs):
@@ -121,24 +121,24 @@ def test_tts_adapter_reads_runtime_config_and_uses_sdk(monkeypatch):
     monkeypatch.setenv("TTS_SPEAKER", "test-speaker")
     monkeypatch.setenv("TTS_LANG", "en-IN")
     monkeypatch.setattr(tts_adapter, "SarvamAI", FakeClient)
-    monkeypatch.setattr(tts_adapter, "_SDK_CLIENT", None)
-    monkeypatch.setattr(tts_adapter, "_SDK_CONFIG", None)
+    monkeypatch.setattr(tts_adapter, "_sdk_client", None)
 
     audio, metadata = tts_adapter.tts("नमस्ते", "hi")
 
     assert audio == b"clip"
-    assert client_config["environment"].base == "https://preview.invalid"
+    assert client_config["api_subscription_key"] == "test-key"
     assert client_config["timeout"] == 90
     assert calls[0]["model"] == "test-model-id"
     assert calls[0]["language_code"] == "hi-IN"
     assert calls[0]["speaker"] == "test-speaker"
-    assert calls[0]["enable_preprocessing"] is True
+    assert calls[0]["output_audio_codec"] == "wav"
+    assert calls[0]["speech_sample_rate"] == 24000
     assert metadata["format"] == "wav"
     assert metadata["request_id"] == "request-test"
     assert metadata["warnings"] == ["sample warning"]
 
 
-def test_tts_adapter_splits_oversized_text(monkeypatch):
+def test_raw_adapter_preserves_oversized_input_for_limit_probe(monkeypatch):
     calls = []
 
     class FakeClient:
@@ -154,15 +154,13 @@ def test_tts_adapter_splits_oversized_text(monkeypatch):
     monkeypatch.setenv("PREVIEW_HOST", "https://preview.invalid")
     monkeypatch.setenv("SARVAM_API_KEY", "test-key")
     monkeypatch.setattr(tts_adapter, "SarvamAI", FakeClient)
-    monkeypatch.setattr(tts_adapter, "_SDK_CLIENT", None)
-    monkeypatch.setattr(tts_adapter, "_SDK_CONFIG", None)
+    monkeypatch.setattr(tts_adapter, "_sdk_client", None)
 
     audio, metadata = tts_adapter.tts("x" * 501, "en")
 
-    assert len(calls) == 2
-    assert all(len(call["text"]) <= 500 for call in calls)
-    assert metadata["parts"] == 2
-    assert audio == b"clipclip"
+    assert len(calls) == 1
+    assert calls[0]["text"] == "x" * 501
+    assert audio == b"clip"
 
 
 def test_tts_adapter_uses_tts_lang_for_direct_single_argument_call(monkeypatch):
@@ -182,8 +180,7 @@ def test_tts_adapter_uses_tts_lang_for_direct_single_argument_call(monkeypatch):
     monkeypatch.setenv("SARVAM_API_KEY", "test-key")
     monkeypatch.setenv("TTS_LANG", "en-IN")
     monkeypatch.setattr(tts_adapter, "SarvamAI", FakeClient)
-    monkeypatch.setattr(tts_adapter, "_SDK_CLIENT", None)
-    monkeypatch.setattr(tts_adapter, "_SDK_CONFIG", None)
+    monkeypatch.setattr(tts_adapter, "_sdk_client", None)
 
     tts_adapter.tts("Hello from the local test.")
     assert calls[0]["language_code"] == "en-IN"

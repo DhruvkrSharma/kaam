@@ -1,4 +1,4 @@
-"""Sarvam API client for STT and LLM."""
+"""Sarvam API client for STT."""
 import os
 import time
 import httpx
@@ -68,36 +68,3 @@ def stt(path: str, language_code: str = "hi-IN", mode: str = None, mime: str = N
     return j.get("transcript", ""), int((time.perf_counter() - t0) * 1000), j
 
 
-def chat(messages: list, tools: list, timeout: float = 20.0):
-    """
-    Call Sarvam LLM with tool calling support.
-    Returns (response_json, latency_ms)
-    """
-    base, headers = _client_config()
-    chat_path = os.environ.get("CHAT_PATH", "/v1/chat/completions")
-
-    t0 = time.perf_counter()
-    try:
-        r = httpx.post(
-            base + chat_path,
-            headers=headers,
-            timeout=timeout,
-            json={
-                "model": os.environ.get("CHAT_MODEL", "sarvam-105b"),
-                "messages": messages,
-                "tools": tools,
-                "tool_choice": "auto",
-                "temperature": 0.0,
-                "top_p": 1.0,
-            },
-        )
-    except httpx.HTTPError as e:
-        raise Upstream(f"chat transport: {e}") from e
-
-    if r.status_code >= 400:
-        raise Upstream(f"chat {r.status_code}: {r.text[:400]}")
-
-    try:
-        return r.json(), int((time.perf_counter() - t0) * 1000)
-    except ValueError as e:
-        raise Upstream(f"chat non-JSON: {r.text[:200]}") from e
