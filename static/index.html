@@ -208,6 +208,36 @@ body.vault{background:var(--deep);color:var(--deep-ink);min-height:100vh;backgro
 .vault .vform{max-width:740px;margin:auto}
 @media(max-width:850px){.vault .columns{grid-template-columns:1fr;gap:26px}.vault .strip{grid-template-columns:1fr;gap:14px}.vault .vwrap{padding:20px 0}.vault .deck{max-width:520px;width:100%;margin:auto}.vault .tape{max-width:350px}.vault nav{position:static;box-shadow:none;overflow:auto;flex-wrap:nowrap;justify-content:start;width:100%;display:flex}.vault nav button{flex-shrink:0}.vault header .wrap{padding-block:10px}.vault #mode{display:none}.vault .columns.playingCase .deck{order:2}.vault .columns.playingCase .tape{max-width:210px;margin:5px auto}.vault .columns.playingCase .ans{grid-template-columns:repeat(3,1fr)}.vault .ans button span{display:none}.vault .ans button:not(nav button){font-size:16px;text-align:center;padding:12px 2px}}
 @media(max-width:850px){body.vault{padding-bottom:0}}
+:root{--ease-spring:cubic-bezier(.34,1.56,.64,1)}
+button{transition:box-shadow .18s var(--ease),transform .22s var(--ease-spring),background .18s,opacity .18s}
+.vault .tape{animation:tapeIn .6s var(--ease-spring) both}
+@keyframes tapeIn{from{opacity:0;transform:scale(.88) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.vault .ans button{animation:riseIn .4s var(--ease) both}
+.vault .ans button:nth-child(1){animation-delay:0s}
+.vault .ans button:nth-child(2){animation-delay:.07s}
+.vault .ans button:nth-child(3){animation-delay:.14s}
+.vault .strip>div{animation:riseIn .4s var(--ease) both}
+.vault .strip>div:nth-child(1){animation-delay:.05s}
+.vault .strip>div:nth-child(2){animation-delay:.12s}
+.vault .strip>div:nth-child(3){animation-delay:.19s}
+button.selected,.num,.vault .deck h2{animation:popIn .45s var(--ease-spring) both}
+@keyframes popIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+.kaam-correct{animation:correctPop .45s var(--ease-spring) both}
+.kaam-wrong{animation:shakeX .4s var(--ease) both}
+@keyframes correctPop{0%{box-shadow:0 0 0 0 rgba(31,156,138,.55)}60%{transform:scale(1.035);box-shadow:0 0 0 14px rgba(31,156,138,0)}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(31,156,138,0)}}
+@keyframes shakeX{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+.locks{display:inline-flex;gap:6px;vertical-align:middle;margin-left:10px}
+.locks i{display:block;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18);font-style:normal;transition:background .3s var(--ease),transform .3s var(--ease-spring),box-shadow .3s}
+.locks i.lit{background:var(--gold);box-shadow:0 0 10px rgba(255,207,107,.7);transform:scale(1.15);animation:popIn .35s var(--ease-spring) both}
+.vault h1.reveal{position:relative;overflow:hidden}
+.vault h1.reveal::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);background-size:250% 100%;background-position:150% 0;animation:shine 1.4s .25s ease-out both;mix-blend-mode:overlay;pointer-events:none}
+@keyframes shine{to{background-position:-50% 0}}
+#trace{animation:waveBreathe 4.5s ease-in-out infinite}
+.vault progress::-webkit-progress-value{transition:width .15s linear}
+@media(prefers-reduced-motion:reduce){
+.vault .tape,.vault .ans button,.vault .strip>div,button.selected,.num,.vault .deck h2,.kaam-correct,.kaam-wrong,.locks i.lit,.vault h1.reveal::after,#trace,#wave{animation:none}
+button{transition:box-shadow .18s var(--ease),background .18s,opacity .18s}
+}
 </style>
 <header><div class="wrap"><div class="logo"><svg width="30" height="32" viewBox="0 0 30 32" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M3 13v6m6-12v18m6-22v26m6-19v12m6-9v6"/></svg>Kaam</div><nav><button id="vault">Voice Vault</button><button id="desk">Agent QA</button><button id="home">Recall</button><button id="write">Compose</button><button id="listen">Recordings</button><button id="lab">Stress tests</button><button id="report">Feedback</button></nav><span class="row"><span id="mode"></span><button id="muteSfx" type="button" aria-pressed="false" aria-label="Mute sound effects" title="Mute sound effects"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 10v4h4l5 5V5L7 10H3Z"/><path d="M16 9a4 4 0 0 1 0 6M19 7a8 8 0 0 1 0 10" id="muteWaves"/></svg></button></span></div></header>
 <main class="wrap"><div id="error" role="alert"></div><div id="composeTop"></div><div id="app"></div></main>
@@ -609,7 +639,7 @@ async function clipSrc(id){
 }
 function roomTape(){
  let g=game,i=g.i,c=g.cases[i],tries=0,mode='Original',plays=0,heard=false;
- vaultPage('<div class="columns playingCase"><div class="deck"><div class="row split"><span class="over">Clue 0'+(i+1)+' / 03</span><span id="tapeMode">'+c.source+'</span></div>'+tape(c.label,'0'+(i+1)+' / 03')+'<progress value="0" max="1" id="vprogress"></progress><audio id="vplayer"></audio><div class="row"><button class="gold" id="vplay">▶ Play clue</button><button id="vslow" hidden>Replay at 0.8×</button></div><small id="vstatus" role="status">'+(c.id?'Listen to the whole note to enable answers.':'Play generates speech using your local Sarvam access. Credits may apply.')+'</small></div><div><div class="over">'+i+' of 3 locks open</div><h2>'+c.q+'</h2><div class="ans">'+c.opts.map((x,j)=>'<button disabled data-guess="'+x+'"><span>'+['A','B','C'][j]+' &nbsp; / &nbsp; </span>'+x+'</button>').join('')+'</div><div id="reaction" aria-live="polite"></div><div class="row"><button id="valt" hidden>Hear clearer wording</button><button id="vnext" class="gold" hidden>Next clue →</button></div><small id="vhelp"></small></div></div>');
+ vaultPage('<div class="columns playingCase"><div class="deck"><div class="row split"><span class="over">Clue 0'+(i+1)+' / 03</span><span id="tapeMode">'+c.source+'</span></div>'+tape(c.label,'0'+(i+1)+' / 03')+'<progress value="0" max="1" id="vprogress"></progress><audio id="vplayer"></audio><div class="row"><button class="gold" id="vplay">▶ Play clue</button><button id="vslow" hidden>Replay at 0.8×</button></div><small id="vstatus" role="status">'+(c.id?'Listen to the whole note to enable answers.':'Play generates speech using your local Sarvam access. Credits may apply.')+'</small></div><div><div class="over">'+i+' of 3 locks open <span class="locks">'+[0,1,2].map(n=>'<i class="'+(n<i?'lit':'')+'"></i>').join('')+'</span></div><h2>'+c.q+'</h2><div class="ans">'+c.opts.map((x,j)=>'<button disabled data-guess="'+x+'"><span>'+['A','B','C'][j]+' &nbsp; / &nbsp; </span>'+x+'</button>').join('')+'</div><div id="reaction" aria-live="polite"></div><div class="row"><button id="valt" hidden>Hear clearer wording</button><button id="vnext" class="gold" hidden>Next clue →</button></div><small id="vhelp"></small></div></div>');
  let a=$('vplayer'),v=$('vplay'),status=$('vstatus'),buttons=[...app.querySelectorAll('[data-guess]')],done=false;
  function enable(){buttons.forEach(b=>b.disabled=done||!heard||b.dataset.tried==='yes')}
  a.ontimeupdate=()=>{if(a.duration&&$('vprogress'))$('vprogress').value=a.currentTime/a.duration};
@@ -637,7 +667,7 @@ function roomTape(){
 }
 function finishTape(){
  let g=game;
- vaultPage('<div class="columns"><div><div class="over">Unlocked &nbsp; / &nbsp; 03 of 03</div><h1>Side <i>B</i></h1><h2>'+(prize?'A message just for you.':'A note from tomorrow.')+'</h2>'+(prize?'<audio controls id="reward"></audio>':'<p>“Yaad hai woh idea jo hum kal se start karne wale the? Tumne aaj start kar diya. That’s how we got here.”</p><small>Fictional message · Side B</small>')+'<div class="row" style="margin-top:20px"><button class="gold" id="passOn">Make a new tape</button><button id="backStart">Home</button></div></div><div class="deck"><div class="over">Listening report</div><h2>'+g.first+' / 3 on the first try</h2><p>Which words were hard to catch? Review the original clues below.</p><button id="reviewVault">Review & export ↓</button></div></div><div id="vlogs">'+g.cases.map((c,i)=>{
+ vaultPage('<div class="columns"><div><div class="over">Unlocked &nbsp; / &nbsp; 03 of 03</div><h1 class="reveal">Side <i>B</i></h1><h2>'+(prize?'A message just for you.':'A note from tomorrow.')+'</h2>'+(prize?'<audio controls id="reward"></audio>':'<p>“Yaad hai woh idea jo hum kal se start karne wale the? Tumne aaj start kar diya. That’s how we got here.”</p><small>Fictional message · Side B</small>')+'<div class="row" style="margin-top:20px"><button class="gold" id="passOn">Make a new tape</button><button id="backStart">Home</button></div></div><div class="deck"><div class="over">Listening report</div><h2>'+g.first+' / 3 on the first try</h2><div class="locks">'+g.cases.map(c=>'<i class="'+(g.rows.find(r=>r.clue===c.label).result==='Matched'?'lit':'')+'"></i>').join('')+'</div><p>Which words were hard to catch? Review the original clues below.</p><button id="reviewVault">Review & export ↓</button></div></div><div id="vlogs">'+g.cases.map((c,i)=>{
  let rows=g.rows.filter(r=>r.clue===c.label),r=rows[0];return '<div class="log"><div class="over">'+c.label+'</div><h2>'+r.selected+' '+(r.selected===c.a?'✓':'→ '+c.a)+'</h2><p>'+esc(c.text)+'</p><small>'+r.source+' · '+rows.map(x=>esc(x.playback)+' / '+x.selected).join(' → ')+(r.originalWER?' · Original round-trip WER '+r.originalWER:'')+'</small><label>What did you hear?<input style="width:100%" data-vnote="'+i+'" placeholder="Optional listening observation"></label><label>Suggested improvement<input style="width:100%" data-vfix="'+i+'" placeholder="Example: pronounce the code digit by digit"></label></div>'
  }).join('')+'<small>Replays, retries and elimination can change the result. A missed answer alone does not establish a speech defect.</small><div class="row"><button class="gold" id="downloadVault">Download feedback ↓</button><button id="allVault">All feedback</button></div></div>');
  if(prize)$('reward').src=prize;
@@ -717,7 +747,17 @@ if(kaamApp&&window.MutationObserver){
    kaamMarkBusy(m.target.nodeType===3?m.target.parentElement:m.target);
    if(m.type==='childList')for(const n of m.addedNodes)kaamMarkBusy(n.nodeType===3?n.parentElement:n)
   }
- }).observe(kaamApp,{subtree:true,childList:true,characterData:true})
+ }).observe(kaamApp,{subtree:true,childList:true,characterData:true});
+ new MutationObserver(function(muts){
+  for(const m of muts){
+   const b=m.target;
+   if(!(b instanceof Element)||!b.matches||!b.matches('[data-guess]'))continue;
+   try{
+    if(b.style&&b.style.background&&!b.classList.contains('kaam-correct')){b.classList.remove('kaam-wrong');b.classList.add('kaam-correct')}
+    else if(b.style&&b.style.textDecoration==='line-through'&&!b.classList.contains('kaam-wrong')){b.classList.add('kaam-wrong')}
+   }catch{}
+  }
+ }).observe(kaamApp,{subtree:true,attributes:true,attributeFilter:['style']})
 }
 }catch(e){}
 })();
