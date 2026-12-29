@@ -1,38 +1,65 @@
 # Kaam · Voice Vault
 
-Team retro | Abhinav Shakya and Dhruv Kumar | Sarvam Year-End Hackathon · Beta Testers
+**Can you catch a train number, platform and departure time better than AI?**
 
-Three audio clues unlock a message on Side B. Play solo, share a device for a two-player duel or make a surprise tape for a friend. The game records each guess and keeps the script for review in **Voice lab → Feedback**.
+Team retro · Abhinav Shakya and Dhruv Kumar · Sarvam Year-End Hackathon · Beta Testers
 
-## Start here
+A transcript can look wrong while preserving every detail a passenger needs. In [our exploratory run](tts-eval/FINDINGS.md), the train example had 66.7% round-trip word error, yet a listening check recovered all three details. Voice Vault lets you try that task yourself. The public examples use fictional announcements and a separate set of voices and prompts.
 
-1. From the directory containing `run.py`, run `python run.py` (Windows also accepts `py run.py`). Open http://127.0.0.1:8000. The first run needs internet for Python packages. The app creates a blank local .env if needed.
-2. For live speech, keep your existing private **.env** in this directory. Set **SARVAM_API_KEY**, **TTS_MODEL_NAME** or **TTS_MODEL_ID** (ID takes priority), and **TTS_LANG=hi-IN** for Hinglish or **en-IN** for English. Restart the launcher and refresh the page. Never commit your .env or private recordings.
-3. The home screen shows the selected source. Choose **Change** to switch to saved audio or check setup instructions. Local configured games default to Sarvam. The label on the home screen means the settings are present. The first clue verifies provider access.
-4. Select **Play solo** or **2 players**. Live play randomizes the script values locally. Each clue requests fresh speech through the existing protected POST /render endpoint, bypassing the local speech cache. The waveform comes from the returned audio. The player shows cumulative successful synthesis calls and the latest generation time. A normal game uses three calls. Rewording, typed messages, playing a live ending, additional chunks and retrying after errors can use credits. Leaving a game stops waiting but cannot undo an upstream call. The counters are not a billing statement.
-5. Listen to the full note. Use Space to pause/play, 1–3 to answer or tap an option. Press the speed button for 0.8×. A replay uses the same audio. In solo mode, solve each clue and score one point per correct first guess. In a duel, listen together, pick privately, then hand over the device. One guess per player per clue, with scores revealed after both choices. A duel is local to one tab.
-6. Select **Make a tape for a friend** for the original pass-and-play game. A microphone message stays in this tab. Typed messages go to Sarvam and may be cached locally. Use fictional details. There is no secure messaging or remote delivery.
-7. At the end, review the scripts, leave listening notes and export all session feedback. The export excludes the surprise. Replays and elimination can affect scores. Review a recording before attributing a miss to the voice model.
+## Play the public edition
 
-If the player reports a failed synthesis, retry or explicitly restart using saved audio. Check the selected model, voice, language, key and local quota. A 403 on the local route can also mean a stale browser session after a restart. The public build serves practice clips only. It never exposes the preview token. No private WAVs or keys ship in this source package.
+1. Choose **Human vs AI**, select a language and listen. Both you and Saaras receive the same audio. Write the train number, platform and time. Each detail earns one point.
+2. **Lock in answers** to see the original key, your answers and the named opponent’s answers. Open **How the models read it** for the script, transcript and available model results. Try **Copy challenge link** to challenge a friend on the same prompt.
+3. Try **Blind voice battle** to compare a parcel code with spelled-out digits. **Recall** compares clean audio, a PA speaker and a noisy PA speaker. **Play solo** and **2 players** use three audio clues to unlock Side B on one device.
 
-## 60-second team demo
+Human vs AI has one authored prompt each in Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. Other public games are in English. The UI accepts local digits and ASCII digits. Repeated attempts are practice. The answer key is available in browser data, so play on trust. Feedback stays in browser storage until cleared or exported by the listener.
 
-Record “Dhruv, humne finally ship kar diya!” out of earshot. Give Dhruv the laptop and ask him to unlock the tape. Show a clue, his choice and the surprise. Open Feedback and explain which details were difficult to hear. Show the original and revised wording if a retry happened. Keep private preview media within authorized channels.
+## Build a public site from a clean clone
 
-The same app includes a single-turn support simulator under Agent QA, plus Recall, Compose, Recordings, Stress tests and Feedback. All calls are fictional.
-
-## Run privately
-
-Extract the folder somewhere new, open a terminal in the folder containing run.py, and use Python 3.10+.
+Use Python 3.12. Run commands in the directory containing `run.py`. The launcher installs dependencies in `.venv`. For a first run, copy `.env.example` to `.env` and set `SARVAM_API_KEY` to your own key for the public Sarvam APIs. A separate `SARVAM_PUBLIC_KEY` takes priority if configured. Keep both private. No preview credentials, microphone, uploaded files or local audio collection are needed.
 
 ```sh
-python run.py
+python run.py test
+python run.py export --quick --preview
 ```
 
-Windows also supports `py run.py`. The first launch installs dependencies into .venv and requires internet. Open [Kaam](http://127.0.0.1:8000). If the port is occupied use `python run.py --port 8001`. Stop with Ctrl+C.
+The quick build makes up to 13 paid API requests for the English games and Hindi challenge. Use Ctrl+C to stop the local preview. To build all languages, run the following command.
 
-If you already have the original 49 preview recordings, they work locally without an API key in tts-eval/audio/. The launcher copies .env.example to .env on first launch. To make new speech, use your authorized local SARVAM_API_KEY and TTS_MODEL_NAME or TTS_MODEL_ID in that file, then restart. Keep the preview identifier, private docs, credentials and WAVs off public channels. No external key is included. The only active app is this FastAPI project.
+```sh
+python run.py export --preview
+```
+
+A fresh full build makes up to 67 requests. Successful calls are cached in `.private/release-v1`. Retry the same command after a rate limit or temporary failure. Check the printed list of completed languages and successful products. For an offline rebuild, run `python run.py export --cached-only --preview`. It uses zero API requests. To fill only missing 105B scores from cached transcripts, use `python run.py export --retry-105b --preview` (up to one paid request per language). If 105B is unavailable, a valid Gemma 4 result becomes the named opponent. The export omits stations without either reader. A required English track failure or zero complete station runs stops publication. Optional missing results stay absent.
+
+Publish **only the printed `dist` directory** at a site's root, for example via [Netlify Drop](https://app.netlify.com/drop). Keep the generated `_headers` alongside `index.html` for Netlify security headers. Rebuild after editing inline scripts because the policy hashes their exact content. The site contains browser assets and public game data, including generated audio, expected answers and model outputs. The public link plays pre-generated results. Visitors use no API credits. Test the link in a fresh browser session. Opening `index.html` directly from disk will prevent media loading.
+
+## What uses Sarvam
+
+| Feature | Implementation in [release.py](release.py) |
+| --- | --- |
+| Bulbul | Speaks authored scripts in WAV format for every public mode. |
+| Saaras | Transcribes the exact station audio sent to the listener. |
+| Sarvam 105B | Extracts train, platform and time from the transcript without seeing the answer key. |
+| Token Factory | Gemma 4 independently extracts the same three fields for comparison. |
+| Sarvam Prism | Estimates whether missing or ambiguous transcript details warrant a repeat. This is a model judgment, separate from the score. |
+| Mayura / Sarvam Translate | Translates the original script into English for review after the player submits. |
+
+[The player](static/deck/station.js) compares all answers with the authored fields. A miss can arise during synthesis, transcription or extraction. The optional second reader, translation and repeat suggestion appear only when the corresponding request succeeds.
+
+## Alternative hosting on Render
+
+Deploy [render.yaml](render.yaml) from the updated source with `SARVAM_PUBLIC_KEY` stored as a secret. This launches `hosted:app` with one worker. The same entry point is used by the Dockerfile. Use `/health` to check the server, then play a round to verify provider access.
+
+[hosted.py](hosted.py) accepts only fixed public challenge IDs. It can make paid calls when a visitor opens an uncached challenge. One process admits 20 media requests per direct peer and 120 total in a rolling minute. The launch commands ignore forwarded headers. Multiple players behind a proxy may share the same allowance. Two requests can generate media concurrently. Uncached upstream attempts are capped at 24 per rolling minute and 80 per process. A temporary limit responds with HTTP 429 and Retry-After. These are application limits, not provider billing caps. Cache and budget can reset on restart or redeploy. These are separate from the private lab limits. Use the static build for predictable spend.
+
+## Private lab on your laptop
+
+```sh
+python run.py --port 8011
+```
+
+Open [the local game](http://127.0.0.1:8011). On first start the launcher creates `.env` if needed. Without credentials, clearly labeled English practice clips use eSpeak NG. Local live speech uses your authorized settings below. Choose **Change** for the audio source. Replaying a clue reuses the clip. New clues and retries can use credits. A two-player game shares one device. Custom messages, Agent QA, Compose and stress tests stay local. Keep private material out of public demos.
+
 
 ## Local API settings
 
@@ -55,16 +82,6 @@ Run `python run.py settings` from the app directory or edit `.env` directly. Res
 
 The workflow uses direct API calls with custom agent logic. It does not require a hosted Voice Agents deployment or Document AI.
 
-## Explore without credentials
-
-Start with **Inspect recording** on the home screen. Listen to the end of long-02, log a timestamped observation, then check the exported report. The saved clips predate the agent tests. They provide evidence about speech quality only.
-
-1. Give a listener the **Recall** screen. Choose Train departure, Delivery window, Payment notice or Callback number. The listener hears the audio, then fills in the fields. Blank means missed. The score is saved to Feedback automatically. Try clean audio first. A repeated attempt is practice because the answers have already been revealed.
-2. To vary conditions use **PA speaker** or **Noisy PA**. Both simulate a restricted frequency range with a short echo. Noisy PA adds reproducible synthetic noise. No API call is required for an existing clip.
-3. Choose **Create announcement** to test a fictional last-minute platform change. Specify an ID, old platform, new platform and time. With local credentials, generate the clip in the configured language and hand the screen to a different listener. Ask for the new platform. Without credentials this custom test uses English device speech if available. A browser voice may rely on an online service. Use fictional data.
-4. **Compose** lets you compare A and B, keeping time and platform fixed while changing just the ID reading. Script pair uses two saved recordings in the private package. For a controlled comparison use the same current settings on both sides. Select Regenerate both only when you intend to spend credits. An English rewrite is a suggestion and may not change pronunciation. Check the actual audio.
-5. **Recordings** offers 49 original waveforms and scores where available. Play the ending of long-02 or codeswitch-01. Add a note including the timestamp. **Stress tests** contains 12 paired prompts, five repeat durations and an optional 499/500/501-character check with up to three live requests. Compare voices can send up to six chunks per side. The editor splits text at 480 characters or fewer and inserts 200 ms between chunks. The raw limit check bypasses splitting.
-
 ## What the scores mean
 
 The original Sarvam run included 40 core prompts and nine diagnostic recordings. See [results](tts-eval/FINDINGS.md) and [protocol](tts-eval/prereg.md). Numbers-08 scored 66.7% round-trip word error while retaining the train ID, platform and time. Long-02 scored zero, yet a listener raised a pronunciation concern. Both are candidates for investigation.
@@ -72,12 +89,6 @@ The original Sarvam run included 40 core prompts and nine diagnostic recordings.
 Recall measures matching fields per attempt. Time entries like 06:20 and 6:20 match. Devanagari digits are accepted. Leading zeros on identifiers matter. The original clean WER never changes when simulated noise is enabled. These are different measures. The session groups results by playback condition and audio source, counting every attempt. No sample of independent participants, prevalence estimate or TTS error rate is implied.
 
 The PA simulation uses first-order filtering around 320–3200 Hz and 90 ms echo feedback. In Noisy PA, seeded white noise is scaled to approximately +6 dB signal-to-noise ratio relative to filtered full-clip RMS. This is a controlled stress condition, not a calibrated station recording. Generalize only after testing multiple listeners, equivalent unseen prompts and counterbalanced conditions.
-
-## Public deployment
-
-Use the standard uvicorn app:app launch with KAAM_LOCAL unset. Render also disables private routes. The four English WAVs in practice/ were generated with eSpeak NG purely to demonstrate the interaction outside the private environment. Practice scores must stay separate from Sarvam findings. Dynamic English browser demos use device speech. Public mode cannot synthesize with the preview key or serve original preview WAVs. The bundled public UI still contains derived measurements, inputs and transcripts. Check sharing permissions before publishing those materials.
-
-**Never upload the whole private ZIP.** Git and Docker ignore preview audio, generation logs, .env and the cache. Review staged files before publishing. Keep live testing on the authorized local machine.
 
 ## Reproduce
 
@@ -88,4 +99,4 @@ Use the standard uvicorn app:app launch with KAAM_LOCAL unset. Render also disab
 
 ## Game regression checks
 
-Run `python run.py test` for the Python suite. To run the optional browser checks, use an environment with the project requirements and Playwright installed, then run `python -m playwright install chromium` and `python tests/browser_deck.py`. Set CHROMIUM_PATH to an existing Chromium executable if needed. The checks use temporary storage, a fake microphone and mocked speech. No API credit is required. A separate test sends an SDK request through a mock HTTP transport to verify the request payload.
+Run `python run.py test` for the Python suite. To run the optional browser checks, use an environment with the project requirements and Playwright installed, then run `python -m playwright install chromium` and `python tests/browser_deck.py`. Set CHROMIUM_PATH to an existing Chromium executable if needed. The checks use temporary storage, a fake microphone and mocked speech. No API credit is required. A separate test sends an SDK request through a mock HTTP transport to verify the request payload. Run `python tests/browser_release.py` to exercise the static game and `python tests/browser_station.py` for the local listening challenge.

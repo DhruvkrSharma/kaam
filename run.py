@@ -1,6 +1,7 @@
 """Run Kaam and the TTS harness the same way on Windows, macOS and Linux.
 
     python run.py              start the demo at http://localhost:8000
+    python run.py export       build a shareable site (uses Sarvam credits)
     python run.py test         run the offline tests (no API key needed)
     python run.py generate     generate audio (needs preview access)
     python run.py score        score the generated audio
@@ -20,6 +21,7 @@ PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 REQUIREMENTS = ROOT / "requirements.txt"
 INSTALLED = VENV / ".requirements.sha256"
 COMMANDS = {
+    "export": ["release.py"],
     "settings": ["settings.py"],
     "demo": ["-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--no-proxy-headers", "--port", "8000"],
     "test": ["-m", "pytest", "-q", "tests"],
@@ -92,7 +94,7 @@ def main() -> None:
             COMMANDS["demo"][-1]=port
             if any(a=="--port" or a.startswith("--port=") for a in extra):
                 COMMANDS["demo"]=COMMANDS["demo"][:-2]
-        elif command not in ("test","settings"):
+        elif command not in ("test","settings","export"):
             require_api_key()
         args = [str(PYTHON), *COMMANDS[command]]
 
