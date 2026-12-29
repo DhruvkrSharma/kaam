@@ -1,0 +1,39 @@
+"""Kaam · Single-page announcement rehearsal and voice evaluation."""
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from fastapi import FastAPI,Request
+from fastapi.responses import HTMLResponse
+import settings
+import voice
+import rehearsal
+
+STATIC_DIR=Path(__file__).resolve().parent/'static'
+load_dotenv(STATIC_DIR.parent/'.env')
+app=FastAPI(title="Kaam",docs_url=None,redoc_url=None,openapi_url=None)
+app.include_router(voice.router)
+
+@app.get('/health')
+def health():
+    return {'ok':True}
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request):
+    """Serve frontend."""
+    private = voice.local(request)
+    page = (STATIC_DIR / 'index.html').read_text(encoding='utf-8')
+    page = page.replace('__LOCAL_TOKEN__',voice.TOKEN if private else '')
+    page = page.replace('__CLIPS__','yes' if private and all((voice.EVAL / 'audio' / ('numbers-'+n+'.wav')).exists() for n in ('02','05','06','08')) else 'no')
+    page = page.replace('__CAN_RENDER__','yes' if private and voice.configured() else 'no')
+    page=page.replace('__TEXT_CAP__', str(settings.number('MAX_TEXT_CHARS') if private else 500))
+    return HTMLResponse(page,headers={'Cache-Control':'no-store','X-Frame-Options':'DENY'})
+
+
+
+@app.get('/practice/{case}')
+def practice(case:str):
+    from fastapi import HTTPException
+    from fastapi.responses import FileResponse
+    if case not in {'numbers-08','numbers-06','numbers-05','numbers-02'}:
+        raise HTTPException(404)
+    return FileResponse(STATIC_DIR.parent/'practice'/(case+'.wav'),media_type='audio/wav')

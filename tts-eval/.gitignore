@@ -1,0 +1,5 @@
+audio/
+results/generation.jsonl
+.env
+__pycache__/
+*.py[cod]

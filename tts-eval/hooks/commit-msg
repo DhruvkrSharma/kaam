@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MSG_FILE="$1"
+
+if [ -z "${TTS_MODEL_NAME:-}" ] || [ -z "${PREVIEW_HOST:-}" ]; then
+  echo "ERROR: TTS_MODEL_NAME and PREVIEW_HOST must be set in the environment (fail-closed secrecy check)." >&2
+  exit 1
+fi
+
+if grep -iqF -- "$TTS_MODEL_NAME" "$MSG_FILE"; then
+  echo "ERROR: Commit message contains forbidden TTS_MODEL_NAME value." >&2
+  exit 1
+fi
+
+if grep -iqF -- "$PREVIEW_HOST" "$MSG_FILE"; then
+  echo "ERROR: Commit message contains forbidden PREVIEW_HOST value." >&2
+  exit 1
+fi
+
+exit 0

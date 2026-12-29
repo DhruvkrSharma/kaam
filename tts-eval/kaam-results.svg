@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" font-family="DejaVu Sans,Arial,sans-serif"><rect width="1100" height="640" fill="#F6F6F0"/>
+<text x="42" y="48" font-size="16" fill="#267961" font-weight="700">KAAM    /    TEAM RETRO      •      BETA TESTERS</text>
+<text x="42" y="105" font-size="39" fill="#143D38" font-weight="700">When the numbers survive a high error score</text>
+<text x="42" y="144" font-size="22" fill="#143D38" font-weight="400">The voice used Hindi number words in all three Hinglish prompts containing digits.</text>
+<rect x="40" y="185" width="565" height="365" rx="18" fill="white"/>
+<rect x="625" y="185" width="435" height="365" rx="18" fill="#123E38"/>
+<text x="66" y="233" font-size="24" fill="#143D38" font-weight="700">Mean round-trip word error rate</text>
+<text x="66" y="266" font-size="16" fill="#143D38" font-weight="400">40 core clips   /   8 per category   /   scale 0–35%</text>
+<text x="66" y="314" font-size="18" fill="#143D38" font-weight="400">Numbers</text>
+<rect x="209" y="299" width="280" height="16" rx="7" fill="#EEF2EE"/>
+<rect x="209" y="299" width="249.6031746031746" height="16" rx="7" fill="#C46231"/>
+<text x="504" y="314" font-size="17" fill="#143D38" font-weight="700">31.20%</text>
+<text x="66" y="361" font-size="18" fill="#143D38" font-weight="400">Names</text>
+<rect x="209" y="346" width="280" height="16" rx="7" fill="#EEF2EE"/>
+<rect x="209" y="346" width="61.038961038961034" height="16" rx="7" fill="#22816F"/>
+<text x="504" y="361" font-size="17" fill="#143D38" font-weight="700">7.63%</text>
+<text x="66" y="408" font-size="18" fill="#143D38" font-weight="400">Code-switch</text>
+<rect x="209" y="393" width="280" height="16" rx="7" fill="#EEF2EE"/>
+<rect x="209" y="393" width="20.0" height="16" rx="7" fill="#22816F"/>
+<text x="504" y="408" font-size="17" fill="#143D38" font-weight="700">2.50%</text>
+<text x="66" y="455" font-size="18" fill="#143D38" font-weight="400">Long</text>
+<rect x="209" y="440" width="280" height="16" rx="7" fill="#EEF2EE"/>
+<rect x="209" y="440" width="15.025062656641602" height="16" rx="7" fill="#22816F"/>
+<text x="504" y="455" font-size="17" fill="#143D38" font-weight="700">1.88%</text>
+<text x="66" y="502" font-size="18" fill="#143D38" font-weight="400">Controls</text>
+<rect x="209" y="487" width="280" height="16" rx="7" fill="#EEF2EE"/>
+<rect x="209" y="487" width="0.0" height="16" rx="7" fill="#22816F"/>
+<text x="504" y="502" font-size="17" fill="#143D38" font-weight="700">0.00%</text>
+<text x="652" y="232" font-size="23" fill="white" font-weight="700">Train announcement</text>
+<text x="652" y="311" font-size="62" fill="#C3EF96" font-weight="700">66.7%</text>
+<text x="652" y="342" font-size="18" fill="white" font-weight="400">round-trip word error rate</text>
+<text x="652" y="397" font-size="19" fill="white" font-weight="400">Train</text>
+<text x="925" y="397" font-size="21" fill="#C3EF96" font-weight="700">12951</text>
+<text x="652" y="437" font-size="19" fill="white" font-weight="400">Platform</text>
+<text x="925" y="437" font-size="21" fill="#C3EF96" font-weight="700">4</text>
+<text x="652" y="477" font-size="19" fill="white" font-weight="400">Departure</text>
+<text x="925" y="477" font-size="21" fill="#C3EF96" font-weight="700">6:20</text>
+<text x="652" y="526" font-size="17" fill="white" font-weight="400">All three values were audible.</text>
+<text x="42" y="594" font-size="18" fill="#143D38" font-weight="400">These scores compare the written input with a transcript. They do not measure TTS errors directly.</text>
+<text x="42" y="620" font-size="14" fill="#526967" font-weight="400">Source: Team retro • 40 scores and 49 WAV files • exploratory AI listening review</text>
+</svg>
